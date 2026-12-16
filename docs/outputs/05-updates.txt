@@ -1,0 +1,117 @@
+$ curl -s http://127.0.0.1:31417/ | grep 'page version'
+  <p class="sub">Nginx frontend → Python (Flask) backend · namespace u3dk7x · page version 1</p>
+
+$ kubectl create configmap nginx-config -n u3dk7x --from-file=nginx.conf=nginx/nginx.conf --from-file=index.html=nginx/index.html --dry-run=client -o yaml | tee k8s/nginx-configmap.yaml | kubectl apply -f -
+configmap/nginx-config configured
+
+$ kubectl -n u3dk7x rollout restart deployment/nginx-frontend && kubectl -n u3dk7x rollout status deployment/nginx-frontend --timeout=90s
+deployment.apps/nginx-frontend restarted
+Waiting for deployment "nginx-frontend" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "nginx-frontend" rollout to finish: 1 old replicas are pending termination...
+deployment "nginx-frontend" successfully rolled out
+
+$ curl -s http://127.0.0.1:31417/ | grep 'page version'
+
+$ curl -s http://127.0.0.1:31417/api/message; echo; curl -s http://127.0.0.1:31417/api/info; echo
+
+
+
+$ grep -nE '^(VERSION|MESSAGE) =' python-app/app.py
+14:VERSION = "2.0"          # bump together with MESSAGE + image tag for the rolling-update experiment
+15:MESSAGE = "Hello from Python v2 – rolling update!"
+
+$ cd python-app && docker build -q -t python-homework:2.0 . && cd .. && docker save python-homework:2.0 | k3s ctr images import - >/dev/null && k3s crictl images | grep python-homework
+sha256:5e978bfbd59fe69f2a330158dd84bfc773f5c8d0afd03d9d7fbe309b7adb17ae
+docker.io/library/python-homework            1.0                     a67a7befb088c       46.5MB
+docker.io/library/python-homework            2.0                     7f62e698f79e7       46.5MB
+
+$ kubectl -n u3dk7x set image deployment/python-backend python-backend=python-homework:2.0 && kubectl -n u3dk7x rollout status deployment/python-backend --timeout=180s
+deployment.apps/python-backend image updated
+Waiting for deployment "python-backend" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "python-backend" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "python-backend" rollout to finish: 2 old replicas are pending termination...
+Waiting for deployment "python-backend" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "python-backend" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "python-backend" rollout to finish: 1 old replicas are pending termination...
+deployment "python-backend" successfully rolled out
+
+$ echo 'answers of /api/message during the rollout (every 0.5 s):'; sort /tmp/during-rollout.txt | uniq -c
+answers of /api/message during the rollout (every 0.5 s):
+     40 
+     24 {"application":"Kubernetes homework","message":"Hello from Python!"}
+     15 {"application":"Kubernetes homework","message":"Hello from Python v2 \u2013 rolling update!"}
+      1 </body>
+      1 <body>
+      1 <center><h1>502 Bad Gateway</h1></center>
+      1 <head><title>502 Bad Gateway</title></head>
+      1 <hr><center>nginx/1.27.5</center>
+      1 </html>
+      1 <html>
+
+$ kubectl -n u3dk7x rollout history deployment/python-backend
+deployment.apps/python-backend 
+REVISION  CHANGE-CAUSE
+1         <none>
+2         <none>
+
+
+$ kubectl -n u3dk7x get rs -l app=python-backend -o wide
+NAME                        DESIRED   CURRENT   READY   AGE   CONTAINERS       IMAGES                SELECTOR
+python-backend-6c778574f6   2         2         2       21s   python-backend   python-homework:2.0   app=python-backend,pod-template-hash=6c778574f6
+python-backend-987664bc9    0         0         0       24m   python-backend   python-homework:1.0   app=python-backend,pod-template-hash=987664bc9
+
+$ kubectl -n u3dk7x describe deployment python-backend | grep -E 'Image:|StrategyType|RollingUpdateStrategy'
+StrategyType:           RollingUpdate
+RollingUpdateStrategy:  25% max unavailable, 25% max surge
+    Image:      python-homework:2.0
+
+$ kubectl -n u3dk7x get events --sort-by=.lastTimestamp | grep -E 'Scaled (up|down) replica set python-backend' | tail -8
+15m         Normal    ScalingReplicaSet              deployment/python-backend                     Scaled up replica set python-backend-987664bc9 from 2 to 4
+15m         Normal    ScalingReplicaSet              deployment/python-backend                     Scaled up replica set python-backend-987664bc9 from 4 to 5
+119s        Normal    ScalingReplicaSet              deployment/python-backend                     Scaled down replica set python-backend-987664bc9 from 5 to 3
+104s        Normal    ScalingReplicaSet              deployment/python-backend                     Scaled down replica set python-backend-987664bc9 from 3 to 2
+21s         Normal    ScalingReplicaSet              deployment/python-backend                     Scaled up replica set python-backend-6c778574f6 from 0 to 1
+13s         Normal    ScalingReplicaSet              deployment/python-backend                     Scaled down replica set python-backend-987664bc9 from 2 to 1
+13s         Normal    ScalingReplicaSet              deployment/python-backend                     Scaled up replica set python-backend-6c778574f6 from 1 to 2
+7s          Normal    ScalingReplicaSet              deployment/python-backend                     Scaled down replica set python-backend-987664bc9 from 1 to 0
+
+$ curl -s http://127.0.0.1:31417/api/message; echo; curl -s http://127.0.0.1:31417/api/info; echo
+{"application":"Kubernetes homework","message":"Hello from Python v2 \u2013 rolling update!"}
+
+{"hostname":"python-backend-6c778574f6-rbvk2","version":"2.0"}
+
+
+### retest after adding preStop sleep 5 + maxUnavailable 0 (graceful endpoint removal)
+$ kubectl apply -f k8s/python-deployment.yaml -f k8s/nginx-deployment.yaml
+deployment.apps/python-backend configured
+deployment.apps/nginx-frontend configured
+
+$ kubectl -n u3dk7x rollout status deploy/python-backend --timeout=180s && kubectl -n u3dk7x rollout status deploy/nginx-frontend --timeout=180s
+Waiting for deployment "python-backend" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "python-backend" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "python-backend" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "python-backend" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "python-backend" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "python-backend" rollout to finish: 1 old replicas are pending termination...
+deployment "python-backend" successfully rolled out
+deployment "nginx-frontend" successfully rolled out
+
+$ echo 'HTTP codes of / and /api/message during both rolling updates (every 0.4 s):'; sort /tmp/during2.txt | uniq -c
+HTTP codes of / and /api/message during both rolling updates (every 0.4 s):
+     79 api:200
+      1 api:502
+      1 front:000
+     79 front:200
+
+$ kubectl -n u3dk7x get deploy,rs -o wide | grep -E 'NAME|python-backend|nginx'
+NAME                                    READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS       IMAGES                SELECTOR
+deployment.apps/nginx-frontend          1/1     1            1           25m   nginx            nginx:1.27-alpine     app=nginx-frontend
+deployment.apps/python-backend          2/2     2            2           25m   python-backend   python-homework:2.0   app=python-backend
+NAME                                               DESIRED   CURRENT   READY   AGE    CONTAINERS       IMAGES                SELECTOR
+replicaset.apps/nginx-frontend-7dfdd65f9           0         0         0       97s    nginx            nginx:1.27-alpine     app=nginx-frontend,pod-template-hash=7dfdd65f9
+replicaset.apps/nginx-frontend-8dccd6755           0         0         0       25m    nginx            nginx:1.27-alpine     app=nginx-frontend,pod-template-hash=8dccd6755
+replicaset.apps/nginx-frontend-d5fcf5cbc           1         1         1       36s    nginx            nginx:1.27-alpine     app=nginx-frontend,pod-template-hash=d5fcf5cbc
+replicaset.apps/python-backend-6c778574f6          0         0         0       92s    python-backend   python-homework:2.0   app=python-backend,pod-template-hash=6c778574f6
+replicaset.apps/python-backend-987664bc9           0         0         0       25m    python-backend   python-homework:1.0   app=python-backend,pod-template-hash=987664bc9
+replicaset.apps/python-backend-c6f54d74            2         2         2       36s    python-backend   python-homework:2.0   app=python-backend,pod-template-hash=c6f54d74
+

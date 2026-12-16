@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: python-load-generator
+  namespace: u3dk7x
+  labels: {app: python-load-generator}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: python-load-generator}
+  template:
+    metadata:
+      labels: {app: python-load-generator}
+    spec:
+      terminationGracePeriodSeconds: 5   # python as PID 1 ignores SIGTERM; nothing to drain
+      containers:
+        - name: load-generator
+          image: python-homework:1.0          # same image as the backend …
+          imagePullPolicy: IfNotPresent
+          env:
+            - {name: APP_MODE, value: "load-generator"}   # … different mode
+          envFrom:
+            - configMapRef: {name: load-generator-config}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits:   {cpu: 200m, memory: 128Mi}

@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-frontend
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: nginx-frontend
+    {{- include "webapp.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.nginx.replicas }}
+  strategy:
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  selector:
+    matchLabels: {app: nginx-frontend}
+  template:
+    metadata:
+      labels:
+        app: nginx-frontend
+        {{- include "webapp.labels" . | nindent 8 }}
+      annotations:
+        # new ConfigMap content -> new pod template -> rolling restart on `helm upgrade`
+        checksum/config: {{ include (print $.Template.BasePath "/nginx-configmap.yaml") . | sha256sum }}
+    spec:
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: nginx-config
+            items: [{key: nginx.conf, path: default.conf.template}]
+        - name: nginx-html
+          configMap:
+            name: nginx-config
+            items: [{key: index.html, path: index.html}]
+      containers:
+        - name: nginx
+          image: "{{ .Values.nginx.image.repository }}:{{ .Values.nginx.image.tag }}"
+          env:
+            - name: BACKEND_URL
+              value: {{ printf "http://%s:%v" .Values.python.service.name .Values.python.service.port | quote }}
+          ports:
+            - {name: http, containerPort: 80}
+          volumeMounts:
+            - {name: nginx-config, mountPath: /etc/nginx/templates}
+            - {name: nginx-html, mountPath: /usr/share/nginx/html}
+          readinessProbe:
+            httpGet: {path: /, port: http}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /, port: http}
+            periodSeconds: 10
+          lifecycle:
+            preStop:              # keep serving until the Service has removed this endpoint
+              exec: {command: ["sleep", "5"]}
+          resources:
+            {{- toYaml .Values.nginx.resources | nindent 12 }}

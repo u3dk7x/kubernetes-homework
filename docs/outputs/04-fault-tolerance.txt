@@ -1,0 +1,78 @@
+$ kubectl get pods -n u3dk7x -l app=python-backend -o wide
+NAME                             READY   STATUS    RESTARTS   AGE   IP           NODE          NOMINATED NODE   READINESS GATES
+python-backend-987664bc9-4fnjh   1/1     Running   0          23m   10.42.0.15   docker-test   <none>           <none>
+python-backend-987664bc9-k9h2x   1/1     Running   0          23m   10.42.0.14   docker-test   <none>           <none>
+
+$ kubectl delete pod python-backend-987664bc9-4fnjh -n u3dk7x --wait=false
+pod "python-backend-987664bc9-4fnjh" deleted from u3dk7x namespace
+
+$ kubectl get pods -n u3dk7x -l app=python-backend
+NAME                             READY   STATUS              RESTARTS   AGE
+python-backend-987664bc9-4fnjh   1/1     Terminating         0          23m
+python-backend-987664bc9-k9h2x   1/1     Running             0          23m
+python-backend-987664bc9-km2wf   0/1     ContainerCreating   0          1s
+
+during recovery, frontend -> /api/info: 200 200 200 200 200 200 
+$ kubectl -n u3dk7x wait --for=condition=Ready pod -l app=python-backend --timeout=90s
+pod/python-backend-987664bc9-k9h2x condition met
+pod/python-backend-987664bc9-km2wf condition met
+
+$ kubectl get pods -n u3dk7x -l app=python-backend -o wide
+NAME                             READY   STATUS    RESTARTS   AGE   IP           NODE          NOMINATED NODE   READINESS GATES
+python-backend-987664bc9-k9h2x   1/1     Running   0          23m   10.42.0.14   docker-test   <none>           <none>
+python-backend-987664bc9-km2wf   1/1     Running   0          7s    10.42.0.26   docker-test   <none>           <none>
+
+$ kubectl get rs -n u3dk7x -l app=python-backend
+NAME                       DESIRED   CURRENT   READY   AGE
+python-backend-987664bc9   2         2         2       23m
+
+$ kubectl get hpa python-hpa -n u3dk7x
+NAME         REFERENCE                   TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+python-hpa   Deployment/python-backend   cpu: 1%/50%   2         5         2          23m
+
+$ for i in $(seq 1 6); do curl -s http://127.0.0.1:31417/api/info; echo; done
+{"hostname":"python-backend-987664bc9-k9h2x","version":"1.0"}
+
+{"hostname":"python-backend-987664bc9-k9h2x","version":"1.0"}
+
+{"hostname":"python-backend-987664bc9-km2wf","version":"1.0"}
+
+{"hostname":"python-backend-987664bc9-km2wf","version":"1.0"}
+
+{"hostname":"python-backend-987664bc9-k9h2x","version":"1.0"}
+
+{"hostname":"python-backend-987664bc9-km2wf","version":"1.0"}
+
+
+$ kubectl get events -n u3dk7x --field-selector involvedObject.kind=ReplicaSet --sort-by=.lastTimestamp | tail -4
+90s         Normal   SuccessfulDelete   replicaset/python-backend-987664bc9           Deleted pod: python-backend-987664bc9-bq282
+90s         Normal   SuccessfulDelete   replicaset/python-backend-987664bc9           Deleted pod: python-backend-987664bc9-gst5l
+75s         Normal   SuccessfulDelete   replicaset/python-backend-987664bc9           Deleted pod: python-backend-987664bc9-4rbn2
+7s          Normal   SuccessfulCreate   replicaset/python-backend-987664bc9           Created pod: python-backend-987664bc9-km2wf
+
+$ kubectl get pods -n u3dk7x -l app=nginx-frontend -o wide
+NAME                             READY   STATUS    RESTARTS   AGE   IP           NODE          NOMINATED NODE   READINESS GATES
+nginx-frontend-8dccd6755-9qtd4   1/1     Running   0          23m   10.42.0.13   docker-test   <none>           <none>
+
+$ kubectl delete pod nginx-frontend-8dccd6755-9qtd4 -n u3dk7x --wait=false
+pod "nginx-frontend-8dccd6755-9qtd4" deleted from u3dk7x namespace
+
+$ curl -s -m 3 -o /dev/null -w '%{http_code}\n' http://127.0.0.1:31417/ || echo 'frontend not reachable (expected for a few seconds: single replica)'
+000
+frontend not reachable (expected for a few seconds: single replica)
+
+$ kubectl -n u3dk7x rollout status deploy/nginx-frontend --timeout=90s
+Waiting for deployment "nginx-frontend" rollout to finish: 0 of 1 updated replicas are available...
+Waiting for deployment "nginx-frontend" rollout to finish: 0 of 1 updated replicas are available...
+deployment "nginx-frontend" successfully rolled out
+
+$ kubectl get pods -n u3dk7x -l app=nginx-frontend -o wide
+NAME                             READY   STATUS    RESTARTS   AGE   IP           NODE          NOMINATED NODE   READINESS GATES
+nginx-frontend-8dccd6755-vvshx   1/1     Running   0          1s    10.42.0.27   docker-test   <none>           <none>
+
+$ curl -s http://127.0.0.1:31417/ | grep -E '<title>|<h1>'; curl -s http://127.0.0.1:31417/api/message; echo
+<title>Kubernetes homework – two-tier web app</title>
+  <h1>Kubernetes homework</h1>
+{"application":"Kubernetes homework","message":"Hello from Python!"}
+
+

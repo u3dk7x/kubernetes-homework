@@ -1,0 +1,45 @@
+# All tunables of the chart. Templates contain no hard-coded settings.
+
+python:
+  image:
+    repository: python-homework
+    tag: "1.0"
+    pullPolicy: IfNotPresent
+  replicas: 2                      # initial; the HPA owns the count afterwards
+  service:
+    name: python-backend
+    port: 8417                     # RandomPort-1  -> http://python-backend:8417
+  resources:
+    requests: {cpu: "100m", memory: "128Mi"}
+    limits:   {cpu: "500m", memory: "256Mi"}
+  gunicorn: {workers: 2, threads: 4}
+
+hpa:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 50
+
+nginx:
+  image:
+    repository: nginx
+    tag: "1.27-alpine"
+  replicas: 1
+  service:
+    type: NodePort
+    port: 80
+    nodePort: 31417                # RandomPort-2
+  resources:
+    requests: {cpu: "50m", memory: "64Mi"}
+    limits:   {cpu: "250m", memory: "128Mi"}
+
+loadGenerator:
+  replicas: 1
+  resources:
+    requests: {cpu: "50m", memory: "64Mi"}
+    limits:   {cpu: "200m", memory: "128Mi"}
+  config:
+    backendUrl: ""                 # empty = derived from python.service (http://<name>:<port>)
+    requestInterval: 1
+    computeDuration: 5
+    concurrentRequests: 3

@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: python-backend
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: python-backend
+    {{- include "webapp.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.python.replicas }}
+  strategy:
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  selector:
+    matchLabels: {app: python-backend}
+  template:
+    metadata:
+      labels:
+        app: python-backend
+        {{- include "webapp.labels" . | nindent 8 }}
+    spec:
+      containers:
+        - name: python-backend
+          image: {{ include "webapp.pythonImage" . | quote }}
+          imagePullPolicy: {{ .Values.python.image.pullPolicy }}
+          env:
+            - {name: APP_MODE, value: "server"}
+            - {name: GUNICORN_WORKERS, value: {{ .Values.python.gunicorn.workers | quote }}}
+            - {name: GUNICORN_THREADS, value: {{ .Values.python.gunicorn.threads | quote }}}
+          ports:
+            - {name: http, containerPort: 5000}
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+          lifecycle:
+            preStop:              # keep serving until the Service has removed this endpoint
+              exec: {command: ["sleep", "5"]}
+          resources:
+            {{- toYaml .Values.python.resources | nindent 12 }}

@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: python-backend
+  namespace: u3dk7x
+  labels: {app: python-backend}
+spec:
+  replicas: 2                       # initial; once the HPA exists it owns the replica count
+  strategy:
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  selector:
+    matchLabels: {app: python-backend}
+  template:
+    metadata:
+      labels: {app: python-backend}
+    spec:
+      containers:
+        - name: python-backend
+          image: python-homework:2.0      # was 1.0 – updated in the rolling-update experiment (8.2)
+          imagePullPolicy: IfNotPresent
+          env:
+            - {name: APP_MODE, value: "server"}
+          ports:
+            - {name: http, containerPort: 5000}
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6     # don't kill a busy pod during a 15 s compute burst
+          lifecycle:
+            preStop:              # keep serving until the Service has removed this endpoint
+              exec: {command: ["sleep", "5"]}
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits:   {cpu: 500m, memory: 256Mi}

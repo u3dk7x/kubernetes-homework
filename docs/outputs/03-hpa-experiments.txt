@@ -1,0 +1,864 @@
+
+===== 22:56:05 load profile: LOW  (REQUEST_INTERVAL=10 COMPUTE_DURATION=1 CONCURRENT_REQUESTS=1)
+$ kubectl -n u3dk7x patch configmap load-generator-config --type merge -p '{"data":{"REQUEST_INTERVAL":"10","COMPUTE_DURATION":"1","CONCURRENT_REQUESTS":"1"}}'
+configmap/load-generator-config patched
+$ kubectl -n u3dk7x rollout restart deployment/python-load-generator
+deployment.apps/python-load-generator restarted
+$ kubectl -n u3dk7x logs deploy/python-load-generator --tail=4
+Found 2 pods, using pod/python-load-generator-f64f55-v5txq
+2026-12-13 22:56:10,605 INFO batch 5 req 0 -> python-backend-987664bc9-87lzc compute=5.0s total=5.01s
+2026-12-13 22:56:10,605 INFO batch 5 req 1 -> python-backend-987664bc9-n96f6 compute=5.0s total=5.01s
+2026-12-13 22:56:10,605 INFO batch 5 req 2 -> python-backend-987664bc9-4fnjh compute=5.0s total=5.01s
+2026-12-13 22:56:10,605 INFO batch 5 done: 3/3 ok, backends={'python-backend-987664bc9-87lzc': 1, 'python-backend-987664bc9-n96f6': 1, 'python-backend-987664bc9-4fnjh': 1}
+--- 22:56:11  [LOW]
+python-hpa   Deployment/python-backend   cpu: 171%/50%   2     5     4     63s
+nginx-frontend-8dccd6755-9qtd4       1m     3Mi    
+python-backend-987664bc9-4fnjh       37m    58Mi   
+python-backend-987664bc9-k9h2x       305m   58Mi   
+python-load-generator-f64f55-v5txq   1m     22Mi   
+--- 22:56:27  [LOW]
+python-hpa   Deployment/python-backend   cpu: 218%/50%   2     5     5     79s
+nginx-frontend-8dccd6755-9qtd4       1m     3Mi    
+python-backend-987664bc9-4fnjh       223m   58Mi   
+python-backend-987664bc9-87lzc       85m    54Mi   
+python-backend-987664bc9-k9h2x       244m   58Mi   
+python-backend-987664bc9-n96f6       187m   57Mi   
+python-load-generator-f64f55-v5txq   1m     22Mi   
+--- 22:56:42  [LOW]
+python-hpa   Deployment/python-backend   cpu: 240%/50%   2     5     5     94s
+nginx-frontend-8dccd6755-9qtd4           1m     3Mi    
+python-backend-987664bc9-4fnjh           346m   58Mi   
+python-backend-987664bc9-87lzc           404m   57Mi   
+python-backend-987664bc9-brxwv           2m     54Mi   
+python-backend-987664bc9-k9h2x           262m   58Mi   
+python-backend-987664bc9-n96f6           187m   57Mi   
+python-load-generator-689f644ff7-j868h   40m    22Mi   
+--- 22:56:57  [LOW]
+python-hpa   Deployment/python-backend   cpu: 260%/50%   2     5     5     109s
+nginx-frontend-8dccd6755-9qtd4           1m     3Mi    
+python-backend-987664bc9-4fnjh           127m   58Mi   
+python-backend-987664bc9-87lzc           415m   57Mi   
+python-backend-987664bc9-brxwv           245m   58Mi   
+python-backend-987664bc9-k9h2x           262m   58Mi   
+python-backend-987664bc9-n96f6           254m   57Mi   
+python-load-generator-689f644ff7-j868h   1m     22Mi   
+--- 22:57:13  [LOW]
+python-hpa   Deployment/python-backend   cpu: 78%/50%   2     5     5     2m5s
+nginx-frontend-8dccd6755-9qtd4           1m     3Mi    
+python-backend-987664bc9-4fnjh           29m    58Mi   
+python-backend-987664bc9-87lzc           200m   58Mi   
+python-backend-987664bc9-brxwv           1m     58Mi   
+python-backend-987664bc9-k9h2x           160m   58Mi   
+python-backend-987664bc9-n96f6           1m     57Mi   
+python-load-generator-689f644ff7-j868h   1m     22Mi   
+--- 22:57:28  [LOW]
+python-hpa   Deployment/python-backend   cpu: 18%/50%   2     5     5     2m20s
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           47m   58Mi   
+python-backend-987664bc9-87lzc           1m    58Mi   
+python-backend-987664bc9-brxwv           41m   58Mi   
+python-backend-987664bc9-k9h2x           1m    58Mi   
+python-backend-987664bc9-n96f6           1m    57Mi   
+python-load-generator-689f644ff7-j868h   1m    22Mi   
+--- 22:57:43  [LOW]
+python-hpa   Deployment/python-backend   cpu: 7%/50%   2     5     5     2m35s
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           1m    58Mi   
+python-backend-987664bc9-87lzc           1m    58Mi   
+python-backend-987664bc9-brxwv           1m    58Mi   
+python-backend-987664bc9-k9h2x           1m    58Mi   
+python-backend-987664bc9-n96f6           31m   57Mi   
+python-load-generator-689f644ff7-j868h   1m    22Mi   
+--- 22:57:59  [LOW]
+python-hpa   Deployment/python-backend   cpu: 15%/50%   2     5     5     2m51s
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           1m    58Mi   
+python-backend-987664bc9-87lzc           35m   58Mi   
+python-backend-987664bc9-brxwv           1m    58Mi   
+python-backend-987664bc9-k9h2x           1m    58Mi   
+python-backend-987664bc9-n96f6           37m   57Mi   
+python-load-generator-689f644ff7-j868h   1m    22Mi   
+--- 22:58:14  [LOW]
+python-hpa   Deployment/python-backend   cpu: 14%/50%   2     5     5     3m6s
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           32m   58Mi   
+python-backend-987664bc9-87lzc           31m   58Mi   
+python-backend-987664bc9-brxwv           1m    58Mi   
+python-backend-987664bc9-k9h2x           1m    58Mi   
+python-backend-987664bc9-n96f6           1m    57Mi   
+python-load-generator-689f644ff7-j868h   1m    22Mi   
+--- 22:58:29  [LOW]
+python-hpa   Deployment/python-backend   cpu: 13%/50%   2     5     5     3m22s
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           1m    58Mi   
+python-backend-987664bc9-87lzc           1m    58Mi   
+python-backend-987664bc9-brxwv           30m   58Mi   
+python-backend-987664bc9-k9h2x           32m   58Mi   
+python-backend-987664bc9-n96f6           1m    57Mi   
+python-load-generator-689f644ff7-j868h   1m    22Mi   
+--- 22:58:45  [LOW]
+python-hpa   Deployment/python-backend   cpu: 13%/50%   2     5     5     3m37s
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           1m    58Mi   
+python-backend-987664bc9-87lzc           35m   58Mi   
+python-backend-987664bc9-brxwv           1m    58Mi   
+python-backend-987664bc9-k9h2x           1m    58Mi   
+python-backend-987664bc9-n96f6           1m    57Mi   
+python-load-generator-689f644ff7-j868h   1m    22Mi   
+--- 22:59:00  [LOW]
+python-hpa   Deployment/python-backend   cpu: 7%/50%   2     5     5     3m52s
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           33m   58Mi   
+python-backend-987664bc9-87lzc           1m    58Mi   
+python-backend-987664bc9-brxwv           1m    58Mi   
+python-backend-987664bc9-k9h2x           40m   58Mi   
+python-backend-987664bc9-n96f6           1m    57Mi   
+python-load-generator-689f644ff7-j868h   1m    22Mi   
+--- 22:59:15  [LOW]
+python-hpa   Deployment/python-backend   cpu: 15%/50%   2     5     5     4m8s
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           1m    58Mi   
+python-backend-987664bc9-87lzc           1m    58Mi   
+python-backend-987664bc9-brxwv           4m    58Mi   
+python-backend-987664bc9-k9h2x           1m    58Mi   
+python-backend-987664bc9-n96f6           1m    57Mi   
+python-load-generator-689f644ff7-j868h   1m    22Mi   
+--- 22:59:31  [LOW]
+python-hpa   Deployment/python-backend   cpu: 1%/50%   2     5     5     4m23s
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           27m   58Mi   
+python-backend-987664bc9-87lzc           1m    58Mi   
+python-backend-987664bc9-brxwv           24m   58Mi   
+python-backend-987664bc9-k9h2x           1m    58Mi   
+python-backend-987664bc9-n96f6           1m    57Mi   
+python-load-generator-689f644ff7-j868h   1m    22Mi   
+--- 22:59:46  [LOW]
+python-hpa   Deployment/python-backend   cpu: 10%/50%   2     5     5     4m38s
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           1m    58Mi   
+python-backend-987664bc9-87lzc           1m    58Mi   
+python-backend-987664bc9-brxwv           1m    58Mi   
+python-backend-987664bc9-k9h2x           1m    58Mi   
+python-backend-987664bc9-n96f6           55m   57Mi   
+python-load-generator-689f644ff7-j868h   1m    22Mi   
+--- 23:00:01  [LOW]
+python-hpa   Deployment/python-backend   cpu: 11%/50%   2     5     5     4m54s
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           34m   58Mi   
+python-backend-987664bc9-87lzc           1m    58Mi   
+python-backend-987664bc9-brxwv           1m    58Mi   
+python-backend-987664bc9-k9h2x           1m    58Mi   
+python-backend-987664bc9-n96f6           55m   57Mi   
+python-load-generator-689f644ff7-j868h   1m    22Mi   
+--- 23:00:17  [LOW]
+python-hpa   Deployment/python-backend   cpu: 18%/50%   2     5     5     5m9s
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           1m    58Mi   
+python-backend-987664bc9-87lzc           1m    58Mi   
+python-backend-987664bc9-brxwv           1m    58Mi   
+python-backend-987664bc9-k9h2x           17m   58Mi   
+python-backend-987664bc9-n96f6           18m   57Mi   
+python-load-generator-689f644ff7-j868h   1m    22Mi   
+--- 23:00:32  [LOW]
+python-hpa   Deployment/python-backend   cpu: 7%/50%   2     5     5     5m24s
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           1m    58Mi   
+python-backend-987664bc9-87lzc           1m    58Mi   
+python-backend-987664bc9-brxwv           1m    58Mi   
+python-backend-987664bc9-k9h2x           17m   58Mi   
+python-backend-987664bc9-n96f6           1m    57Mi   
+python-load-generator-689f644ff7-j868h   1m    22Mi   
+--- 23:00:47  [LOW]
+python-hpa   Deployment/python-backend   cpu: 4%/50%   2     5     5     5m40s
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           1m    58Mi   
+python-backend-987664bc9-87lzc           21m   58Mi   
+python-backend-987664bc9-brxwv           1m    58Mi   
+python-backend-987664bc9-k9h2x           1m    58Mi   
+python-backend-987664bc9-n96f6           1m    57Mi   
+python-load-generator-689f644ff7-j868h   1m    22Mi   
+--- 23:01:03  [LOW]
+python-hpa   Deployment/python-backend   cpu: 5%/50%   2     5     5     5m55s
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           1m    58Mi   
+python-backend-987664bc9-87lzc           1m    58Mi   
+python-backend-987664bc9-brxwv           1m    58Mi   
+python-backend-987664bc9-k9h2x           69m   58Mi   
+python-backend-987664bc9-n96f6           1m    57Mi   
+python-load-generator-689f644ff7-j868h   1m    22Mi   
+--- 23:01:18  [LOW]
+python-hpa   Deployment/python-backend   cpu: 14%/50%   2     5     5     6m10s
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           70m   58Mi   
+python-backend-987664bc9-87lzc           1m    58Mi   
+python-backend-987664bc9-brxwv           1m    58Mi   
+python-backend-987664bc9-k9h2x           1m    58Mi   
+python-backend-987664bc9-n96f6           1m    57Mi   
+python-load-generator-689f644ff7-j868h   1m    22Mi   
+--- 23:01:33  [LOW]
+python-hpa   Deployment/python-backend   cpu: 14%/50%   2     5     5     6m26s
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           1m    58Mi   
+python-backend-987664bc9-87lzc           31m   58Mi   
+python-backend-987664bc9-brxwv           1m    58Mi   
+python-backend-987664bc9-k9h2x           1m    58Mi   
+python-backend-987664bc9-n96f6           1m    57Mi   
+python-load-generator-689f644ff7-j868h   1m    22Mi   
+--- 23:01:49  [LOW]
+python-hpa   Deployment/python-backend   cpu: 7%/50%   2     5     5     6m41s
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           1m    58Mi   
+python-backend-987664bc9-87lzc           1m    58Mi   
+python-backend-987664bc9-brxwv           1m    58Mi   
+python-backend-987664bc9-k9h2x           27m   58Mi   
+python-backend-987664bc9-n96f6           1m    57Mi   
+python-load-generator-689f644ff7-j868h   1m    22Mi   
+--- 23:02:04  [LOW]
+python-hpa   Deployment/python-backend   cpu: 6%/50%   2     5     5     6m56s
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           1m    58Mi   
+python-backend-987664bc9-87lzc           38m   58Mi   
+python-backend-987664bc9-brxwv           1m    58Mi   
+python-backend-987664bc9-k9h2x           35m   58Mi   
+python-backend-987664bc9-n96f6           1m    57Mi   
+python-load-generator-689f644ff7-j868h   1m    22Mi   
+--- 23:02:19  [LOW]
+python-hpa   Deployment/python-backend   cpu: 15%/50%   2     5     5     7m12s
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           46m   58Mi   
+python-backend-987664bc9-k9h2x           35m   58Mi   
+python-load-generator-689f644ff7-j868h   1m    22Mi   
+--- 23:02:35  [LOW]
+python-hpa   Deployment/python-backend   cpu: 40%/50%   2     5     2     7m27s
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           30m   58Mi   
+python-backend-987664bc9-k9h2x           1m    58Mi   
+python-load-generator-689f644ff7-j868h   1m    22Mi   
+--- 23:02:35  [LOW]
+python-hpa   Deployment/python-backend   cpu: 40%/50%   2     5     2     7m27s
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           30m   58Mi   
+python-backend-987664bc9-k9h2x           1m    58Mi   
+python-load-generator-689f644ff7-j868h   1m    22Mi   
+--- 23:02:50  [LOW]
+python-hpa   Deployment/python-backend   cpu: 15%/50%   2     5     2     7m42s
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           66m   58Mi   
+python-backend-987664bc9-k9h2x           1m    58Mi   
+python-load-generator-689f644ff7-j868h   1m    22Mi   
+--- 23:03:06  [LOW]
+python-hpa   Deployment/python-backend   cpu: 33%/50%   2     5     2     7m58s
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           13m   58Mi   
+python-backend-987664bc9-k9h2x           36m   58Mi   
+python-load-generator-689f644ff7-j868h   1m    22Mi   
+--- 23:03:21  [LOW]
+python-hpa   Deployment/python-backend   cpu: 24%/50%   2     5     2     8m13s
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           49m   58Mi   
+python-backend-987664bc9-k9h2x           1m    58Mi   
+python-load-generator-689f644ff7-j868h   1m    22Mi   
+
+### Experiment A – minimum replica count under low load
+error: arguments in resource/name form must have a single resource and name
+
+===== 23:03:36 load profile: MEDIUM  (REQUEST_INTERVAL=2 COMPUTE_DURATION=3 CONCURRENT_REQUESTS=2)
+$ kubectl -n u3dk7x patch configmap load-generator-config --type merge -p '{"data":{"REQUEST_INTERVAL":"2","COMPUTE_DURATION":"3","CONCURRENT_REQUESTS":"2"}}'
+configmap/load-generator-config patched
+$ kubectl -n u3dk7x rollout restart deployment/python-load-generator
+deployment.apps/python-load-generator restarted
+$ kubectl -n u3dk7x logs deploy/python-load-generator --tail=4
+Found 2 pods, using pod/python-load-generator-689f644ff7-j868h
+2026-12-13 23:03:30,327 INFO batch 41 req 0 -> python-backend-987664bc9-k9h2x compute=1.0s total=1.0s
+2026-12-13 23:03:30,327 INFO batch 41 done: 1/1 ok, backends={'python-backend-987664bc9-k9h2x': 1}
+2026-12-13 23:03:41,331 INFO batch 42 req 0 -> python-backend-987664bc9-4fnjh compute=1.0s total=1.0s
+2026-12-13 23:03:41,332 INFO batch 42 done: 1/1 ok, backends={'python-backend-987664bc9-4fnjh': 1}
+--- 23:03:42  [MEDIUM]
+python-hpa   Deployment/python-backend   cpu: 24%/50%   2     5     2     8m34s
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           47m   58Mi   
+python-backend-987664bc9-k9h2x           1m    58Mi   
+python-load-generator-689f644ff7-j868h   1m    22Mi   
+--- 23:03:57  [MEDIUM]
+python-hpa   Deployment/python-backend   cpu: 1%/50%   2     5     2     8m50s
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           1m    58Mi   
+python-backend-987664bc9-k9h2x           1m    58Mi   
+python-load-generator-689f644ff7-j868h   1m    22Mi   
+--- 23:04:13  [MEDIUM]
+python-hpa   Deployment/python-backend   cpu: 155%/50%   2     5     2     9m5s
+nginx-frontend-8dccd6755-9qtd4           1m     3Mi    
+python-backend-987664bc9-4fnjh           128m   58Mi   
+python-backend-987664bc9-k9h2x           182m   58Mi   
+python-load-generator-5d5fd4fccd-b7dwz   1m     22Mi   
+--- 23:04:28  [MEDIUM]
+python-hpa   Deployment/python-backend   cpu: 206%/50%   2     5     4     9m20s
+nginx-frontend-8dccd6755-9qtd4           1m     3Mi    
+python-backend-987664bc9-4fnjh           205m   58Mi   
+python-backend-987664bc9-k9h2x           208m   58Mi   
+python-load-generator-5d5fd4fccd-b7dwz   1m     22Mi   
+--- 23:04:43  [MEDIUM]
+python-hpa   Deployment/python-backend   cpu: 235%/50%   2     5     5     9m35s
+nginx-frontend-8dccd6755-9qtd4           1m     3Mi    
+python-backend-987664bc9-4fnjh           205m   58Mi   
+python-backend-987664bc9-4rbn2           193m   57Mi   
+python-backend-987664bc9-gst5l           66m    57Mi   
+python-backend-987664bc9-k9h2x           307m   58Mi   
+python-load-generator-5d5fd4fccd-b7dwz   1m     22Mi   
+--- 23:04:58  [MEDIUM]
+python-hpa   Deployment/python-backend   cpu: 103%/50%   2     5     5     9m50s
+nginx-frontend-8dccd6755-9qtd4           1m     3Mi    
+python-backend-987664bc9-4fnjh           134m   58Mi   
+python-backend-987664bc9-4rbn2           102m   58Mi   
+python-backend-987664bc9-bq282           217m   57Mi   
+python-backend-987664bc9-gst5l           112m   57Mi   
+python-backend-987664bc9-k9h2x           66m    58Mi   
+python-load-generator-5d5fd4fccd-b7dwz   1m     22Mi   
+--- 23:05:14  [MEDIUM]
+python-hpa   Deployment/python-backend   cpu: 116%/50%   2     5     5     10m
+nginx-frontend-8dccd6755-9qtd4           1m     3Mi    
+python-backend-987664bc9-4fnjh           1m     58Mi   
+python-backend-987664bc9-4rbn2           300m   58Mi   
+python-backend-987664bc9-bq282           115m   57Mi   
+python-backend-987664bc9-gst5l           120m   57Mi   
+python-backend-987664bc9-k9h2x           47m    58Mi   
+python-load-generator-5d5fd4fccd-b7dwz   1m     22Mi   
+--- 23:05:29  [MEDIUM]
+python-hpa   Deployment/python-backend   cpu: 100%/50%   2     5     5     10m
+nginx-frontend-8dccd6755-9qtd4           1m     3Mi    
+python-backend-987664bc9-4fnjh           40m    58Mi   
+python-backend-987664bc9-4rbn2           1m     58Mi   
+python-backend-987664bc9-bq282           189m   57Mi   
+python-backend-987664bc9-gst5l           142m   57Mi   
+python-backend-987664bc9-k9h2x           131m   58Mi   
+python-load-generator-5d5fd4fccd-b7dwz   1m     22Mi   
+--- 23:05:44  [MEDIUM]
+python-hpa   Deployment/python-backend   cpu: 135%/50%   2     5     5     10m
+nginx-frontend-8dccd6755-9qtd4           1m     3Mi    
+python-backend-987664bc9-4fnjh           141m   58Mi   
+python-backend-987664bc9-4rbn2           120m   58Mi   
+python-backend-987664bc9-bq282           1m     57Mi   
+python-backend-987664bc9-gst5l           136m   58Mi   
+python-backend-987664bc9-k9h2x           111m   58Mi   
+python-load-generator-5d5fd4fccd-b7dwz   1m     22Mi   
+--- 23:05:59  [MEDIUM]
+python-hpa   Deployment/python-backend   cpu: 101%/50%   2     5     5     10m
+nginx-frontend-8dccd6755-9qtd4           1m     3Mi    
+python-backend-987664bc9-4fnjh           212m   58Mi   
+python-backend-987664bc9-4rbn2           87m    58Mi   
+python-backend-987664bc9-bq282           140m   57Mi   
+python-backend-987664bc9-gst5l           1m     58Mi   
+python-backend-987664bc9-k9h2x           195m   58Mi   
+python-load-generator-5d5fd4fccd-b7dwz   1m     22Mi   
+
+===== 23:06:14 load profile: HIGH  (REQUEST_INTERVAL=1 COMPUTE_DURATION=10 CONCURRENT_REQUESTS=10)
+$ kubectl -n u3dk7x patch configmap load-generator-config --type merge -p '{"data":{"REQUEST_INTERVAL":"1","COMPUTE_DURATION":"10","CONCURRENT_REQUESTS":"10"}}'
+configmap/load-generator-config patched
+$ kubectl -n u3dk7x rollout restart deployment/python-load-generator
+deployment.apps/python-load-generator restarted
+$ kubectl -n u3dk7x logs deploy/python-load-generator --tail=4
+Found 2 pods, using pod/python-load-generator-5d5fd4fccd-b7dwz
+2026-12-13 23:06:13,584 INFO batch 31 done: 2/2 ok, backends={'python-backend-987664bc9-4rbn2': 1, 'python-backend-987664bc9-gst5l': 1}
+2026-12-13 23:06:18,598 INFO batch 32 req 1 -> python-backend-987664bc9-k9h2x compute=3.01s total=3.01s
+2026-12-13 23:06:18,609 INFO batch 32 req 0 -> python-backend-987664bc9-gst5l compute=3.0s total=3.03s
+2026-12-13 23:06:18,610 INFO batch 32 done: 2/2 ok, backends={'python-backend-987664bc9-k9h2x': 1, 'python-backend-987664bc9-gst5l': 1}
+--- 23:06:21  [HIGH]
+python-hpa   Deployment/python-backend   cpu: 127%/50%   2     5     5     11m
+nginx-frontend-8dccd6755-9qtd4           1m     3Mi    
+python-backend-987664bc9-4fnjh           212m   58Mi   
+python-backend-987664bc9-4rbn2           136m   58Mi   
+python-backend-987664bc9-bq282           140m   57Mi   
+python-backend-987664bc9-gst5l           1m     58Mi   
+python-backend-987664bc9-k9h2x           91m    58Mi   
+python-load-generator-5d5fd4fccd-b7dwz   1m     22Mi   
+--- 23:06:36  [HIGH]
+python-hpa   Deployment/python-backend   cpu: 116%/50%   2     5     5     11m
+nginx-frontend-8dccd6755-9qtd4           1m     3Mi    
+python-backend-987664bc9-4fnjh           149m   58Mi   
+python-backend-987664bc9-4rbn2           219m   58Mi   
+python-backend-987664bc9-bq282           123m   57Mi   
+python-backend-987664bc9-gst5l           304m   58Mi   
+python-backend-987664bc9-k9h2x           91m    58Mi   
+python-load-generator-5d5fd4fccd-b7dwz   1m     22Mi   
+python-load-generator-74b85cc984-2f5xn   42m    23Mi   
+--- 23:06:52  [HIGH]
+python-hpa   Deployment/python-backend   cpu: 177%/50%   2     5     5     11m
+nginx-frontend-8dccd6755-9qtd4           1m     3Mi    
+python-backend-987664bc9-4fnjh           350m   58Mi   
+python-backend-987664bc9-4rbn2           355m   58Mi   
+python-backend-987664bc9-bq282           335m   58Mi   
+python-backend-987664bc9-gst5l           334m   58Mi   
+python-backend-987664bc9-k9h2x           272m   58Mi   
+python-load-generator-74b85cc984-2f5xn   2m     23Mi   
+--- 23:07:07  [HIGH]
+python-hpa   Deployment/python-backend   cpu: 329%/50%   2     5     5     11m
+nginx-frontend-8dccd6755-9qtd4           1m     3Mi    
+python-backend-987664bc9-4fnjh           383m   58Mi   
+python-backend-987664bc9-4rbn2           374m   58Mi   
+python-backend-987664bc9-bq282           350m   58Mi   
+python-backend-987664bc9-gst5l           195m   58Mi   
+python-backend-987664bc9-k9h2x           201m   58Mi   
+python-load-generator-74b85cc984-2f5xn   2m     23Mi   
+--- 23:07:22  [HIGH]
+python-hpa   Deployment/python-backend   cpu: 300%/50%   2     5     5     12m
+nginx-frontend-8dccd6755-9qtd4           1m     3Mi    
+python-backend-987664bc9-4fnjh           434m   58Mi   
+python-backend-987664bc9-4rbn2           450m   58Mi   
+python-backend-987664bc9-bq282           421m   58Mi   
+python-backend-987664bc9-gst5l           275m   58Mi   
+python-backend-987664bc9-k9h2x           1m     58Mi   
+python-load-generator-74b85cc984-2f5xn   2m     23Mi   
+--- 23:07:38  [HIGH]
+python-hpa   Deployment/python-backend   cpu: 316%/50%   2     5     5     12m
+nginx-frontend-8dccd6755-9qtd4           1m     3Mi    
+python-backend-987664bc9-4fnjh           384m   58Mi   
+python-backend-987664bc9-4rbn2           450m   58Mi   
+python-backend-987664bc9-bq282           417m   58Mi   
+python-backend-987664bc9-gst5l           308m   58Mi   
+python-backend-987664bc9-k9h2x           1m     58Mi   
+python-load-generator-74b85cc984-2f5xn   2m     23Mi   
+--- 23:07:53  [HIGH]
+python-hpa   Deployment/python-backend   cpu: 312%/50%   2     5     5     12m
+nginx-frontend-8dccd6755-9qtd4           1m     3Mi    
+python-backend-987664bc9-4fnjh           426m   58Mi   
+python-backend-987664bc9-4rbn2           389m   58Mi   
+python-backend-987664bc9-bq282           177m   58Mi   
+python-backend-987664bc9-gst5l           66m    58Mi   
+python-backend-987664bc9-k9h2x           361m   58Mi   
+python-load-generator-74b85cc984-2f5xn   2m     23Mi   
+--- 23:08:08  [HIGH]
+python-hpa   Deployment/python-backend   cpu: 283%/50%   2     5     5     13m
+nginx-frontend-8dccd6755-9qtd4           1m     3Mi    
+python-backend-987664bc9-4fnjh           347m   58Mi   
+python-backend-987664bc9-4rbn2           389m   58Mi   
+python-backend-987664bc9-bq282           280m   58Mi   
+python-backend-987664bc9-gst5l           384m   58Mi   
+python-backend-987664bc9-k9h2x           361m   58Mi   
+python-load-generator-74b85cc984-2f5xn   2m     23Mi   
+--- 23:08:23  [HIGH]
+python-hpa   Deployment/python-backend   cpu: 352%/50%   2     5     5     13m
+nginx-frontend-8dccd6755-9qtd4           1m     3Mi    
+python-backend-987664bc9-4fnjh           310m   58Mi   
+python-backend-987664bc9-4rbn2           144m   58Mi   
+python-backend-987664bc9-bq282           456m   58Mi   
+python-backend-987664bc9-gst5l           443m   58Mi   
+python-backend-987664bc9-k9h2x           410m   58Mi   
+python-load-generator-74b85cc984-2f5xn   1m     23Mi   
+--- 23:08:39  [HIGH]
+python-hpa   Deployment/python-backend   cpu: 332%/50%   2     5     5     13m
+nginx-frontend-8dccd6755-9qtd4           1m     3Mi    
+python-backend-987664bc9-4fnjh           200m   58Mi   
+python-backend-987664bc9-4rbn2           396m   58Mi   
+python-backend-987664bc9-bq282           370m   58Mi   
+python-backend-987664bc9-gst5l           339m   58Mi   
+python-backend-987664bc9-k9h2x           358m   58Mi   
+python-load-generator-74b85cc984-2f5xn   2m     23Mi   
+--- 23:08:54  [HIGH]
+python-hpa   Deployment/python-backend   cpu: 351%/50%   2     5     5     13m
+nginx-frontend-8dccd6755-9qtd4           1m     3Mi    
+python-backend-987664bc9-4fnjh           336m   58Mi   
+python-backend-987664bc9-4rbn2           338m   58Mi   
+python-backend-987664bc9-bq282           370m   58Mi   
+python-backend-987664bc9-gst5l           377m   58Mi   
+python-backend-987664bc9-k9h2x           335m   58Mi   
+python-load-generator-74b85cc984-2f5xn   2m     23Mi   
+--- 23:09:09  [HIGH]
+python-hpa   Deployment/python-backend   cpu: 313%/50%   2     5     5     14m
+nginx-frontend-8dccd6755-9qtd4           1m     3Mi    
+python-backend-987664bc9-4fnjh           367m   58Mi   
+python-backend-987664bc9-4rbn2           414m   58Mi   
+python-backend-987664bc9-bq282           366m   58Mi   
+python-backend-987664bc9-gst5l           404m   58Mi   
+python-backend-987664bc9-k9h2x           14m    58Mi   
+python-load-generator-74b85cc984-2f5xn   2m     23Mi   
+--- 23:09:25  [HIGH]
+python-hpa   Deployment/python-backend   cpu: 365%/50%   2     5     5     14m
+nginx-frontend-8dccd6755-9qtd4           1m     3Mi    
+python-backend-987664bc9-4fnjh           396m   58Mi   
+python-backend-987664bc9-4rbn2           343m   58Mi   
+python-backend-987664bc9-bq282           384m   58Mi   
+python-backend-987664bc9-gst5l           353m   58Mi   
+python-backend-987664bc9-k9h2x           352m   58Mi   
+python-load-generator-74b85cc984-2f5xn   2m     23Mi   
+--- 23:09:40  [HIGH]
+python-hpa   Deployment/python-backend   cpu: 343%/50%   2     5     5     14m
+nginx-frontend-8dccd6755-9qtd4           1m     3Mi    
+python-backend-987664bc9-4fnjh           333m   58Mi   
+python-backend-987664bc9-4rbn2           336m   58Mi   
+python-backend-987664bc9-bq282           331m   58Mi   
+python-backend-987664bc9-gst5l           364m   58Mi   
+python-backend-987664bc9-k9h2x           352m   58Mi   
+python-load-generator-74b85cc984-2f5xn   2m     23Mi   
+--- 23:09:55  [HIGH]
+python-hpa   Deployment/python-backend   cpu: 348%/50%   2     5     5     14m
+nginx-frontend-8dccd6755-9qtd4           1m     3Mi    
+python-backend-987664bc9-4fnjh           361m   58Mi   
+python-backend-987664bc9-4rbn2           336m   58Mi   
+python-backend-987664bc9-bq282           347m   58Mi   
+python-backend-987664bc9-gst5l           350m   58Mi   
+python-backend-987664bc9-k9h2x           346m   58Mi   
+python-load-generator-74b85cc984-2f5xn   2m     23Mi   
+--- 23:10:11  [HIGH]
+python-hpa   Deployment/python-backend   cpu: 349%/50%   2     5     5     15m
+nginx-frontend-8dccd6755-9qtd4           1m     3Mi    
+python-backend-987664bc9-4fnjh           346m   58Mi   
+python-backend-987664bc9-4rbn2           363m   58Mi   
+python-backend-987664bc9-bq282           348m   58Mi   
+python-backend-987664bc9-gst5l           329m   58Mi   
+python-backend-987664bc9-k9h2x           360m   58Mi   
+python-load-generator-74b85cc984-2f5xn   2m     23Mi   
+--- 23:10:26  [HIGH]
+python-hpa   Deployment/python-backend   cpu: 359%/50%   2     5     5     15m
+nginx-frontend-8dccd6755-9qtd4           1m     3Mi    
+python-backend-987664bc9-4fnjh           394m   58Mi   
+python-backend-987664bc9-4rbn2           435m   58Mi   
+python-backend-987664bc9-bq282           145m   58Mi   
+python-backend-987664bc9-gst5l           390m   58Mi   
+python-backend-987664bc9-k9h2x           431m   58Mi   
+python-load-generator-74b85cc984-2f5xn   2m     23Mi   
+--- 23:10:41  [HIGH]
+python-hpa   Deployment/python-backend   cpu: 338%/50%   2     5     5     15m
+nginx-frontend-8dccd6755-9qtd4           1m     3Mi    
+python-backend-987664bc9-4fnjh           143m   58Mi   
+python-backend-987664bc9-4rbn2           429m   58Mi   
+python-backend-987664bc9-bq282           330m   58Mi   
+python-backend-987664bc9-gst5l           390m   58Mi   
+python-backend-987664bc9-k9h2x           401m   58Mi   
+python-load-generator-74b85cc984-2f5xn   2m     23Mi   
+--- 23:10:57  [HIGH]
+python-hpa   Deployment/python-backend   cpu: 323%/50%   2     5     5     15m
+nginx-frontend-8dccd6755-9qtd4           1m     3Mi    
+python-backend-987664bc9-4fnjh           143m   58Mi   
+python-backend-987664bc9-4rbn2           363m   58Mi   
+python-backend-987664bc9-bq282           347m   58Mi   
+python-backend-987664bc9-gst5l           412m   58Mi   
+python-backend-987664bc9-k9h2x           354m   58Mi   
+python-load-generator-74b85cc984-2f5xn   2m     23Mi   
+--- 23:11:12  [HIGH]
+python-hpa   Deployment/python-backend   cpu: 334%/50%   2     5     5     16m
+nginx-frontend-8dccd6755-9qtd4           1m     3Mi    
+python-backend-987664bc9-4fnjh           414m   58Mi   
+python-backend-987664bc9-4rbn2           439m   58Mi   
+python-backend-987664bc9-bq282           214m   58Mi   
+python-backend-987664bc9-gst5l           153m   58Mi   
+python-backend-987664bc9-k9h2x           453m   58Mi   
+python-load-generator-74b85cc984-2f5xn   2m     23Mi   
+
+### Experiment B – scaled up (never above maxReplicas=5)
+Name:                                                  python-hpa
+Namespace:                                             u3dk7x
+Labels:                                                <none>
+Annotations:                                           <none>
+CreationTimestamp:                                     Sun, 13 Dec 2026 22:55:08 +0000
+Reference:                                             Deployment/python-backend
+Metrics:                                               ( current / target )
+  resource cpu on pods  (as a percentage of request):  368% (368m) / 50%
+Min replicas:                                          2
+Max replicas:                                          5
+Deployment pods:                                       5 current / 5 desired
+Conditions:
+  Type            Status  Reason            Message
+  ----            ------  ------            -------
+  AbleToScale     True    ReadyForNewScale  recommended size matches current size
+  ScalingActive   True    ValidMetricFound  the HPA was able to successfully calculate a replica count from cpu resource utilization (percentage of request)
+  ScalingLimited  True    TooManyReplicas   the desired replica count is more than the maximum replica count
+  ScaledToZero    False   NotScaledToZero   the HPA controller did not scale the workload to zero
+Events:
+  Type     Reason                        Age                  From                       Message
+  ----     ------                        ----                 ----                       -------
+  Warning  FailedGetResourceMetric       16m (x2 over 16m)    horizontal-pod-autoscaler  failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+  Warning  FailedComputeMetricsReplicas  16m (x2 over 16m)    horizontal-pod-autoscaler  invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+  Warning  FailedGetResourceMetric       15m                  horizontal-pod-autoscaler  failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+  Warning  FailedComputeMetricsReplicas  15m                  horizontal-pod-autoscaler  invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+  Normal   SuccessfulRescale             9m20s                horizontal-pod-autoscaler  New size: 2; reason: All metrics below target
+  Normal   SuccessfulRescale             7m20s (x2 over 15m)  horizontal-pod-autoscaler  New size: 4; reason: cpu resource utilization (percentage of request) above target
+  Normal   SuccessfulRescale             7m5s (x2 over 15m)   horizontal-pod-autoscaler  New size: 5; reason: cpu resource utilization (percentage of request) above target
+NAME          CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+docker-test   1669m        83%      1803Mi          46%         
+
+===== 23:11:28 load profile: LOW  (REQUEST_INTERVAL=10 COMPUTE_DURATION=1 CONCURRENT_REQUESTS=1)
+$ kubectl -n u3dk7x patch configmap load-generator-config --type merge -p '{"data":{"REQUEST_INTERVAL":"10","COMPUTE_DURATION":"1","CONCURRENT_REQUESTS":"1"}}'
+configmap/load-generator-config patched
+$ kubectl -n u3dk7x rollout restart deployment/python-load-generator
+deployment.apps/python-load-generator restarted
+$ kubectl -n u3dk7x logs deploy/python-load-generator --tail=4
+Found 2 pods, using pod/python-load-generator-74b85cc984-2f5xn
+2026-12-13 23:11:27,119 INFO batch 28 req 8 -> python-backend-987664bc9-4fnjh compute=10.01s total=10.02s
+2026-12-13 23:11:27,121 INFO batch 28 req 7 -> python-backend-987664bc9-4fnjh compute=10.0s total=10.02s
+2026-12-13 23:11:27,132 INFO batch 28 req 5 -> python-backend-987664bc9-gst5l compute=10.0s total=10.04s
+2026-12-13 23:11:27,132 INFO batch 28 done: 10/10 ok, backends={'python-backend-987664bc9-4fnjh': 3, 'python-backend-987664bc9-bq282': 3, 'python-backend-987664bc9-gst5l': 3, 'python-backend-987664bc9-4rbn2': 1}
+--- 23:11:35  [LOW]
+python-hpa   Deployment/python-backend   cpu: 368%/50%   2     5     5     16m
+nginx-frontend-8dccd6755-9qtd4           1m     3Mi    
+python-backend-987664bc9-4fnjh           214m   58Mi   
+python-backend-987664bc9-4rbn2           180m   58Mi   
+python-backend-987664bc9-bq282           444m   58Mi   
+python-backend-987664bc9-gst5l           429m   58Mi   
+python-backend-987664bc9-k9h2x           374m   58Mi   
+python-load-generator-74b85cc984-2f5xn   2m     23Mi   
+--- 23:11:50  [LOW]
+python-hpa   Deployment/python-backend   cpu: 328%/50%   2     5     5     16m
+nginx-frontend-8dccd6755-9qtd4           1m     3Mi    
+python-backend-987664bc9-4fnjh           338m   58Mi   
+python-backend-987664bc9-4rbn2           348m   58Mi   
+python-backend-987664bc9-bq282           378m   58Mi   
+python-backend-987664bc9-gst5l           391m   58Mi   
+python-backend-987664bc9-k9h2x           148m   58Mi   
+python-load-generator-74b85cc984-2f5xn   2m     23Mi   
+python-load-generator-7d977f5b76-q6lbl   43m    22Mi   
+--- 23:12:06  [LOW]
+python-hpa   Deployment/python-backend   cpu: 320%/50%   2     5     5     16m
+nginx-frontend-8dccd6755-9qtd4           1m     3Mi    
+python-backend-987664bc9-4fnjh           428m   58Mi   
+python-backend-987664bc9-4rbn2           35m    58Mi   
+python-backend-987664bc9-bq282           284m   58Mi   
+python-backend-987664bc9-gst5l           405m   58Mi   
+python-backend-987664bc9-k9h2x           425m   58Mi   
+python-load-generator-7d977f5b76-q6lbl   1m     22Mi   
+--- 23:12:21  [LOW]
+python-hpa   Deployment/python-backend   cpu: 315%/50%   2     5     5     17m
+nginx-frontend-8dccd6755-9qtd4           1m     3Mi    
+python-backend-987664bc9-4fnjh           123m   58Mi   
+python-backend-987664bc9-4rbn2           1m     58Mi   
+python-backend-987664bc9-bq282           1m     58Mi   
+python-backend-987664bc9-gst5l           271m   58Mi   
+python-backend-987664bc9-k9h2x           107m   58Mi   
+python-load-generator-7d977f5b76-q6lbl   1m     22Mi   
+--- 23:12:36  [LOW]
+python-hpa   Deployment/python-backend   cpu: 100%/50%   2     5     5     17m
+nginx-frontend-8dccd6755-9qtd4           1m     3Mi    
+python-backend-987664bc9-4fnjh           123m   58Mi   
+python-backend-987664bc9-4rbn2           1m     58Mi   
+python-backend-987664bc9-bq282           1m     58Mi   
+python-backend-987664bc9-gst5l           1m     58Mi   
+python-backend-987664bc9-k9h2x           1m     58Mi   
+python-load-generator-7d977f5b76-q6lbl   1m     22Mi   
+--- 23:12:52  [LOW]
+python-hpa   Deployment/python-backend   cpu: 25%/50%   2     5     5     17m
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           32m   58Mi   
+python-backend-987664bc9-4rbn2           1m    58Mi   
+python-backend-987664bc9-bq282           19m   58Mi   
+python-backend-987664bc9-gst5l           31m   58Mi   
+python-backend-987664bc9-k9h2x           1m    58Mi   
+python-load-generator-7d977f5b76-q6lbl   1m    22Mi   
+--- 23:13:07  [LOW]
+python-hpa   Deployment/python-backend   cpu: 16%/50%   2     5     5     17m
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           1m    58Mi   
+python-backend-987664bc9-4rbn2           27m   58Mi   
+python-backend-987664bc9-bq282           19m   58Mi   
+python-backend-987664bc9-gst5l           1m    58Mi   
+python-backend-987664bc9-k9h2x           1m    58Mi   
+python-load-generator-7d977f5b76-q6lbl   1m    22Mi   
+--- 23:13:22  [LOW]
+python-hpa   Deployment/python-backend   cpu: 9%/50%   2     5     5     18m
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           1m    58Mi   
+python-backend-987664bc9-4rbn2           10m   58Mi   
+python-backend-987664bc9-bq282           28m   58Mi   
+python-backend-987664bc9-gst5l           1m    58Mi   
+python-backend-987664bc9-k9h2x           1m    58Mi   
+python-load-generator-7d977f5b76-q6lbl   1m    22Mi   
+--- 23:13:38  [LOW]
+python-hpa   Deployment/python-backend   cpu: 8%/50%   2     5     5     18m
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           1m    58Mi   
+python-backend-987664bc9-4rbn2           10m   58Mi   
+python-backend-987664bc9-bq282           1m    58Mi   
+python-backend-987664bc9-gst5l           1m    58Mi   
+python-backend-987664bc9-k9h2x           1m    58Mi   
+python-load-generator-7d977f5b76-q6lbl   1m    22Mi   
+--- 23:13:53  [LOW]
+python-hpa   Deployment/python-backend   cpu: 2%/50%   2     5     5     18m
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           34m   58Mi   
+python-backend-987664bc9-4rbn2           24m   58Mi   
+python-backend-987664bc9-bq282           1m    58Mi   
+python-backend-987664bc9-gst5l           38m   58Mi   
+python-backend-987664bc9-k9h2x           1m    58Mi   
+python-load-generator-7d977f5b76-q6lbl   1m    22Mi   
+--- 23:14:08  [LOW]
+python-hpa   Deployment/python-backend   cpu: 19%/50%   2     5     5     19m
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           1m    58Mi   
+python-backend-987664bc9-4rbn2           1m    58Mi   
+python-backend-987664bc9-bq282           53m   58Mi   
+python-backend-987664bc9-gst5l           38m   58Mi   
+python-backend-987664bc9-k9h2x           1m    58Mi   
+python-load-generator-7d977f5b76-q6lbl   1m    22Mi   
+--- 23:14:24  [LOW]
+python-hpa   Deployment/python-backend   cpu: 10%/50%   2     5     5     19m
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           1m    58Mi   
+python-backend-987664bc9-4rbn2           1m    58Mi   
+python-backend-987664bc9-bq282           1m    58Mi   
+python-backend-987664bc9-gst5l           1m    58Mi   
+python-backend-987664bc9-k9h2x           49m   58Mi   
+python-load-generator-7d977f5b76-q6lbl   1m    22Mi   
+--- 23:14:39  [LOW]
+python-hpa   Deployment/python-backend   cpu: 9%/50%   2     5     5     19m
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           1m    58Mi   
+python-backend-987664bc9-4rbn2           1m    58Mi   
+python-backend-987664bc9-bq282           1m    58Mi   
+python-backend-987664bc9-gst5l           20m   58Mi   
+python-backend-987664bc9-k9h2x           22m   58Mi   
+python-load-generator-7d977f5b76-q6lbl   1m    22Mi   
+--- 23:14:54  [LOW]
+python-hpa   Deployment/python-backend   cpu: 7%/50%   2     5     5     19m
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           1m    58Mi   
+python-backend-987664bc9-4rbn2           1m    58Mi   
+python-backend-987664bc9-bq282           1m    58Mi   
+python-backend-987664bc9-gst5l           1m    58Mi   
+python-backend-987664bc9-k9h2x           35m   58Mi   
+python-load-generator-7d977f5b76-q6lbl   1m    22Mi   
+--- 23:15:10  [LOW]
+python-hpa   Deployment/python-backend   cpu: 20%/50%   2     5     5     20m
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           64m   58Mi   
+python-backend-987664bc9-4rbn2           1m    58Mi   
+python-backend-987664bc9-bq282           1m    58Mi   
+python-backend-987664bc9-gst5l           1m    58Mi   
+python-backend-987664bc9-k9h2x           35m   58Mi   
+python-load-generator-7d977f5b76-q6lbl   1m    22Mi   
+--- 23:15:25  [LOW]
+python-hpa   Deployment/python-backend   cpu: 10%/50%   2     5     5     20m
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           47m   58Mi   
+python-backend-987664bc9-4rbn2           1m    58Mi   
+python-backend-987664bc9-bq282           1m    58Mi   
+python-backend-987664bc9-gst5l           1m    58Mi   
+python-backend-987664bc9-k9h2x           1m    58Mi   
+python-load-generator-7d977f5b76-q6lbl   1m    22Mi   
+--- 23:15:40  [LOW]
+python-hpa   Deployment/python-backend   cpu: 13%/50%   2     5     5     20m
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           1m    58Mi   
+python-backend-987664bc9-4rbn2           35m   58Mi   
+python-backend-987664bc9-bq282           1m    58Mi   
+python-backend-987664bc9-gst5l           1m    58Mi   
+python-backend-987664bc9-k9h2x           29m   58Mi   
+python-load-generator-7d977f5b76-q6lbl   1m    22Mi   
+--- 23:15:56  [LOW]
+python-hpa   Deployment/python-backend   cpu: 1%/50%   2     5     5     20m
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           1m    58Mi   
+python-backend-987664bc9-4rbn2           1m    58Mi   
+python-backend-987664bc9-bq282           1m    58Mi   
+python-backend-987664bc9-gst5l           1m    58Mi   
+python-backend-987664bc9-k9h2x           1m    58Mi   
+python-load-generator-7d977f5b76-q6lbl   1m    22Mi   
+--- 23:16:11  [LOW]
+python-hpa   Deployment/python-backend   cpu: 14%/50%   2     5     5     21m
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           1m    58Mi   
+python-backend-987664bc9-4rbn2           1m    58Mi   
+python-backend-987664bc9-bq282           42m   58Mi   
+python-backend-987664bc9-gst5l           1m    58Mi   
+python-backend-987664bc9-k9h2x           28m   58Mi   
+python-load-generator-7d977f5b76-q6lbl   1m    22Mi   
+--- 23:16:26  [LOW]
+python-hpa   Deployment/python-backend   cpu: 7%/50%   2     5     5     21m
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           1m    58Mi   
+python-backend-987664bc9-4rbn2           1m    58Mi   
+python-backend-987664bc9-bq282           1m    58Mi   
+python-backend-987664bc9-gst5l           1m    58Mi   
+python-backend-987664bc9-k9h2x           35m   58Mi   
+python-load-generator-7d977f5b76-q6lbl   1m    22Mi   
+--- 23:16:42  [LOW]
+python-hpa   Deployment/python-backend   cpu: 12%/50%   2     5     5     21m
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           1m    58Mi   
+python-backend-987664bc9-4rbn2           1m    58Mi   
+python-backend-987664bc9-bq282           38m   58Mi   
+python-backend-987664bc9-gst5l           22m   58Mi   
+python-backend-987664bc9-k9h2x           1m    58Mi   
+python-load-generator-7d977f5b76-q6lbl   1m    22Mi   
+--- 23:16:57  [LOW]
+python-hpa   Deployment/python-backend   cpu: 12%/50%   2     5     5     21m
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           36m   58Mi   
+python-backend-987664bc9-4rbn2           1m    58Mi   
+python-backend-987664bc9-bq282           1m    58Mi   
+python-backend-987664bc9-gst5l           22m   58Mi   
+python-backend-987664bc9-k9h2x           1m    58Mi   
+python-load-generator-7d977f5b76-q6lbl   1m    22Mi   
+--- 23:17:12  [LOW]
+python-hpa   Deployment/python-backend   cpu: 6%/50%   2     5     5     22m
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           1m    58Mi   
+python-backend-987664bc9-4rbn2           1m    58Mi   
+python-backend-987664bc9-bq282           1m    58Mi   
+python-backend-987664bc9-gst5l           27m   58Mi   
+python-backend-987664bc9-k9h2x           1m    58Mi   
+python-load-generator-7d977f5b76-q6lbl   1m    22Mi   
+--- 23:17:28  [LOW]
+python-hpa   Deployment/python-backend   cpu: 11%/50%   2     5     5     22m
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           55m   58Mi   
+python-backend-987664bc9-4rbn2           1m    58Mi   
+python-backend-987664bc9-k9h2x           1m    58Mi   
+python-load-generator-7d977f5b76-q6lbl   1m    22Mi   
+--- 23:17:43  [LOW]
+python-hpa   Deployment/python-backend   cpu: 16%/50%   2     5     3     22m
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           1m    58Mi   
+python-backend-987664bc9-k9h2x           47m   58Mi   
+python-load-generator-7d977f5b76-q6lbl   1m    22Mi   
+--- 23:17:58  [LOW]
+python-hpa   Deployment/python-backend   cpu: 1%/50%   2     5     2     22m
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           1m    58Mi   
+python-backend-987664bc9-k9h2x           1m    58Mi   
+python-load-generator-7d977f5b76-q6lbl   1m    22Mi   
+--- 23:17:59  [LOW]
+python-hpa   Deployment/python-backend   cpu: 1%/50%   2     5     2     22m
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           1m    58Mi   
+python-backend-987664bc9-k9h2x           1m    58Mi   
+python-load-generator-7d977f5b76-q6lbl   1m    22Mi   
+--- 23:18:14  [LOW]
+python-hpa   Deployment/python-backend   cpu: 23%/50%   2     5     2     23m
+nginx-frontend-8dccd6755-9qtd4           1m    3Mi    
+python-backend-987664bc9-4fnjh           1m    58Mi   
+python-backend-987664bc9-k9h2x           22m   58Mi   
+python-load-generator-7d977f5b76-q6lbl   1m    22Mi   
+
+### Experiment C – back to minimum
+Name:                                                  python-hpa
+Namespace:                                             u3dk7x
+Labels:                                                <none>
+Annotations:                                           <none>
+CreationTimestamp:                                     Sun, 13 Dec 2026 22:55:08 +0000
+Reference:                                             Deployment/python-backend
+Metrics:                                               ( current / target )
+  resource cpu on pods  (as a percentage of request):  11% (11m) / 50%
+Min replicas:                                          2
+Max replicas:                                          5
+Deployment pods:                                       2 current / 2 desired
+Conditions:
+  Type            Status  Reason               Message
+  ----            ------  ------               -------
+  AbleToScale     True    ScaleDownStabilized  recent recommendations were higher than current one, applying the highest recent recommendation
+  ScalingActive   True    ValidMetricFound     the HPA was able to successfully calculate a replica count from cpu resource utilization (percentage of request)
+  ScalingLimited  False   DesiredWithinRange   the desired count is within the acceptable range
+  ScaledToZero    False   NotScaledToZero      the HPA controller did not scale the workload to zero
+Events:
+  Type     Reason                        Age                From                       Message
+  ----     ------                        ----               ----                       -------
+  Warning  FailedGetResourceMetric       23m (x2 over 23m)  horizontal-pod-autoscaler  failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+  Warning  FailedComputeMetricsReplicas  23m (x2 over 23m)  horizontal-pod-autoscaler  invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+  Warning  FailedGetResourceMetric       22m                horizontal-pod-autoscaler  failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+  Warning  FailedComputeMetricsReplicas  22m                horizontal-pod-autoscaler  invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+  Normal   SuccessfulRescale             14m (x2 over 22m)  horizontal-pod-autoscaler  New size: 4; reason: cpu resource utilization (percentage of request) above target
+  Normal   SuccessfulRescale             14m (x2 over 22m)  horizontal-pod-autoscaler  New size: 5; reason: cpu resource utilization (percentage of request) above target
+  Normal   SuccessfulRescale             65s                horizontal-pod-autoscaler  New size: 3; reason: All metrics below target
+  Normal   SuccessfulRescale             50s (x2 over 16m)  horizontal-pod-autoscaler  New size: 2; reason: All metrics below target
+NAME                                     READY   STATUS    RESTARTS   AGE    IP           NODE          NOMINATED NODE   READINESS GATES
+nginx-frontend-8dccd6755-9qtd4           1/1     Running   0          23m    10.42.0.13   docker-test   <none>           <none>
+python-backend-987664bc9-4fnjh           1/1     Running   0          23m    10.42.0.15   docker-test   <none>           <none>
+python-backend-987664bc9-k9h2x           1/1     Running   0          23m    10.42.0.14   docker-test   <none>           <none>
+python-load-generator-7d977f5b76-q6lbl   1/1     Running   0          7m1s   10.42.0.25   docker-test   <none>           <none>
