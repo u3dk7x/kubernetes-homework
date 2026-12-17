@@ -4,7 +4,10 @@ metadata:
   name: python-backend
   namespace: u3dk7x
 spec:
-  type: ClusterIP
-  selector: {app: python-backend}
   ports:
-    - {name: http, port: 8417, targetPort: 5000}   # RandomPort-1 = 8417 -> http://python-backend:8417
+  - name: http
+    port: 8417
+    targetPort: 5000
+  selector:
+    app: python-backend
+  type: ClusterIP

@@ -20,6 +20,7 @@ spec:
       labels:
         app: python-backend
     spec:
+      terminationGracePeriodSeconds: 25
       containers:
       - image: python-homework:1.0
         name: python-homework

@@ -4,16 +4,19 @@ metadata:
   name: python-hpa
   namespace: u3dk7x
 spec:
+  maxReplicas: 5
+  metrics:
+  - resource:
+      name: cpu
+      target:
+        averageUtilization: 50
+        type: Utilization
+    type: Resource
+  minReplicas: 2
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
     name: python-backend
-  minReplicas: 2
-  maxReplicas: 5
-  metrics:
-    - type: Resource
-      resource:
-        name: cpu
-        target:
-          type: Utilization
-          averageUtilization: 50     # 50 % of the 100m request = 50m per pod on average
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 60

@@ -2,76 +2,35 @@ apiVersion: v1
 data:
   index.html: |
     <!DOCTYPE html>
-    <html lang="en">
+    <html lang="hu">
     <head>
-    <meta charset="utf-8">
-    <title>Kubernetes homework – two-tier web app</title>
-    <style>
-      body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #222; }
-      h1 { margin-bottom: .2rem; }
-      .sub { color: #666; margin-top: 0; }
-      button { font-size: 1rem; padding: .5rem 1rem; margin: .25rem .4rem .25rem 0; cursor: pointer; }
-      pre { background: #f4f4f4; border-left: 4px solid #3a7; padding: .8rem; min-height: 4rem; white-space: pre-wrap; }
-      label { margin-left: .4rem; }
-    </style>
+      <meta charset="utf-8">
+      <title>Kubernetes ajánlott</title>
     </head>
     <body>
-      <h1>Kubernetes homework</h1>
-      <p class="sub">Nginx frontend → Python (Flask) backend · namespace u3dk7x · page version 2 – updated through the ConfigMap</p>
-
-      <button onclick="call('/api/message')">Backend message</button>
-      <button onclick="call('/api/info')">Backend info</button>
-      <button onclick="call('/api/compute?seconds=' + document.getElementById('sec').value)">Run CPU-intensive calculation</button>
-      <label>seconds: <input id="sec" type="number" value="3" min="0" max="15" style="width:4rem"></label>
-      <p>Direct links: <a href="/api/message">/api/message</a> · <a href="/api/info">/api/info</a> ·
-         <a href="/api/compute?seconds=3">/api/compute?seconds=3</a> · <a href="/health">/health</a></p>
-
-      <pre id="out">Click a button…</pre>
-
-    <script>
-    async function call(path) {
-      const out = document.getElementById('out');
-      out.textContent = 'GET ' + path + ' …';
-      const t0 = performance.now();
-      try {
-        const r = await fetch(path);
-        const body = await r.text();
-        let pretty = body;
-        try { pretty = JSON.stringify(JSON.parse(body), null, 2); } catch (e) {}
-        out.textContent = 'GET ' + path + '  →  HTTP ' + r.status + '  (' + Math.round(performance.now() - t0) + ' ms)\n\n' + pretty;
-      } catch (e) {
-        out.textContent = 'GET ' + path + ' failed: ' + e;
-      }
-    }
-    </script>
+      <h1>Kubernetes ajánlott</h1>
+      <ul>
+        <li><a href="/api/message">Üzenet</a></li>
+        <li><a href="/api/info">Információ</a></li>
+        <li><a href="/api/compute?seconds=10">Számolás (10 s)</a></li>
+      </ul>
     </body>
     </html>
   nginx.conf: |
-    # Mounted as /etc/nginx/templates/default.conf.template – the official nginx image runs
-    # envsubst on it at start-up, so ${BACKEND_URL} comes from the Deployment's env
-    # (e.g. http://python-backend:8417 = the backend's Kubernetes Service DNS name, no Pod IPs).
     server {
         listen 80;
-        server_name _;
 
-        root /usr/share/nginx/html;
-        index index.html;
-
-        location = / {
-            try_files /index.html =404;
+        location / {
+            root /usr/share/nginx/html;
+            index index.html;
         }
 
         location /api/ {
-            proxy_pass ${BACKEND_URL};
-            proxy_set_header Host $host;
-            proxy_set_header X-Real-IP $remote_addr;
-            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-            proxy_read_timeout 60s;           # /api/compute may run up to 15 s
+            proxy_pass http://python-backend:8417;
         }
 
-        location = /health {
-            proxy_pass ${BACKEND_URL};
-            proxy_set_header Host $host;
+        location /health {
+            proxy_pass http://python-backend:8417;
         }
     }
 kind: ConfigMap

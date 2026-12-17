@@ -1,23 +1,22 @@
-{{- if .Values.hpa.enabled }}
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
   name: python-hpa
   namespace: {{ .Release.Namespace }}
-  labels:
-    {{- include "webapp.labels" . | nindent 4 }}
 spec:
+  maxReplicas: {{ .Values.hpa.maxReplicas }}
+  metrics:
+  - resource:
+      name: cpu
+      target:
+        averageUtilization: {{ .Values.hpa.targetCPUUtilizationPercentage }}
+        type: Utilization
+    type: Resource
+  minReplicas: {{ .Values.hpa.minReplicas }}
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
     name: python-backend
-  minReplicas: {{ .Values.hpa.minReplicas }}
-  maxReplicas: {{ .Values.hpa.maxReplicas }}
-  metrics:
-    - type: Resource
-      resource:
-        name: cpu
-        target:
-          type: Utilization
-          averageUtilization: {{ .Values.hpa.targetCPUUtilizationPercentage }}
-{{- end }}
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 60

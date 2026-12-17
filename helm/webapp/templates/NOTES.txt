@@ -1,8 +1,0 @@
-{{ .Chart.Name }} installed as release "{{ .Release.Name }}" in namespace "{{ .Release.Namespace }}".
-
-Frontend:  http://<node-ip>:{{ .Values.nginx.service.nodePort }}/
-Backend:   {{ include "webapp.backendUrl" . }} (ClusterIP, inside the cluster)
-Load gen:  interval={{ .Values.loadGenerator.config.requestInterval }}s duration={{ .Values.loadGenerator.config.computeDuration }}s concurrency={{ .Values.loadGenerator.config.concurrentRequests }}
-
-  kubectl get all,hpa -n {{ .Release.Namespace }}
-  kubectl top pods -n {{ .Release.Namespace }}
