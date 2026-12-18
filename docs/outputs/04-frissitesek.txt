@@ -1,0 +1,135 @@
+
+### 8.1 HTML oldal módosítása  (2026-12-17 23:36:14)
+
+$ curl -s http://127.0.0.1:31417/ | grep h1
+  <h1>Kubernetes ajánlott</h1>
+
+$ sed -i 's/Kubernetes ajánlott/Kubernetes ajánlott 2.0/' nginx/index.html
+
+$ kubectl create configmap nginx-config -n u3dk7x --from-file=nginx/nginx.conf --from-file=nginx/index.html --dry-run=client -o yaml | kubectl apply -f -
+configmap/nginx-config configured
+
+$ kubectl -n u3dk7x rollout restart deployment/nginx-frontend
+deployment.apps/nginx-frontend restarted
+
+$ kubectl -n u3dk7x rollout status deployment/nginx-frontend --timeout=120s
+Waiting for deployment "nginx-frontend" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "nginx-frontend" rollout to finish: 1 old replicas are pending termination...
+deployment "nginx-frontend" successfully rolled out
+
+Kérések a művelet közben (darab, válasz):
+     81 {"status":"healthy"} HTTP 200
+
+$ curl -s http://127.0.0.1:31417/ | grep h1
+  <h1>Kubernetes ajánlott 2.0</h1>
+
+### 8.2 Python alkalmazás frissítése 2.0-ra  (2026-12-17 23:36:36)
+
+$ curl -s http://127.0.0.1:31417/api/message
+{"application":"Kubernetes homework","message":"Itt vagyok!"}
+
+$ sed -i -e 's/Itt vagyok!/Itt vagyok újra!/' -e "s/VERSION = '1.0.0'/VERSION = '2.0.0'/" python-app/app.py
+
+$ grep -nE 'Itt vagyok|^VERSION' python-app/app.py
+8:VERSION = '2.0.0'
+20:    return jsonify({'message': 'Itt vagyok újra!', 'application': 'Kubernetes homework'})
+
+$ docker build -q -t python-homework:2.0 python-app
+sha256:47187aedac14c3a8d45a805c074946554ab40c64138fc8caff3149486dd04c91
+
+$ docker save python-homework:2.0 | k3s ctr images import - >/dev/null && echo importálva
+importálva
+
+$ kubectl -n u3dk7x set image deployment/python-backend python-homework=python-homework:2.0
+deployment.apps/python-backend image updated
+
+$ kubectl get pods -n u3dk7x -l app=python-backend
+NAME                              READY   STATUS              RESTARTS   AGE
+python-backend-68674885d9-n7m79   1/1     Running             0          16m
+python-backend-68674885d9-zd5hk   1/1     Running             0          93s
+python-backend-7c8999b46d-lv5g8   0/1     ContainerCreating   0          0s
+
+$ kubectl get pods -n u3dk7x -l app=python-backend
+NAME                              READY   STATUS    RESTARTS   AGE
+python-backend-68674885d9-n7m79   1/1     Running   0          16m
+python-backend-68674885d9-zd5hk   1/1     Running   0          99s
+python-backend-7c8999b46d-lv5g8   0/1     Running   0          6s
+
+$ kubectl get pods -n u3dk7x -l app=python-backend
+NAME                              READY   STATUS        RESTARTS   AGE
+python-backend-68674885d9-n7m79   1/1     Running       0          17m
+python-backend-68674885d9-zd5hk   1/1     Terminating   0          105s
+python-backend-7c8999b46d-599d4   0/1     Running       0          1s
+python-backend-7c8999b46d-lv5g8   1/1     Running       0          12s
+
+$ kubectl get pods -n u3dk7x -l app=python-backend
+NAME                              READY   STATUS        RESTARTS   AGE
+python-backend-68674885d9-n7m79   1/1     Running       0          17m
+python-backend-68674885d9-zd5hk   1/1     Terminating   0          111s
+python-backend-7c8999b46d-599d4   0/1     Running       0          7s
+python-backend-7c8999b46d-lv5g8   1/1     Running       0          18s
+
+$ kubectl -n u3dk7x rollout status deployment/python-backend --timeout=180s
+deployment "python-backend" successfully rolled out
+
+Kérések a művelet közben (darab, válasz):
+     71 {"application":"Kubernetes homework","message":"Itt vagyok!"} HTTP 200
+     58 {"application":"Kubernetes homework","message":"Itt vagyok \u00fajra!"} HTTP 200
+
+$ kubectl -n u3dk7x rollout history deployment/python-backend
+deployment.apps/python-backend 
+REVISION  CHANGE-CAUSE
+1         <none>
+2         <none>
+
+
+$ curl -s http://127.0.0.1:31417/api/message
+{"application":"Kubernetes homework","message":"Itt vagyok \u00fajra!"}
+
+$ curl -s http://127.0.0.1:31417/api/info
+{"hostname":"python-backend-7c8999b46d-599d4","version":"2.0.0"}
+
+### 8.3 Load generator beállításának módosítása  (2026-12-17 23:37:19)
+
+$ kubectl -n u3dk7x logs deployment/python-load-generator | head -1
+load generator indul: url=http://python-backend:8417 interval=10.0s duration=1s concurrent=1
+
+$ kubectl get hpa -n u3dk7x
+NAME         REFERENCE                   TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+python-hpa   Deployment/python-backend   cpu: <unknown>/50%   2         5         2          17m
+
+$ kubectl -n u3dk7x patch configmap load-generator-config --type merge -p '{"data":{"REQUEST_INTERVAL":"1","COMPUTE_DURATION":"5","CONCURRENT_REQUESTS":"3"}}'
+configmap/load-generator-config patched
+
+$ kubectl -n u3dk7x rollout restart deployment/python-load-generator
+deployment.apps/python-load-generator restarted
+
+$ kubectl -n u3dk7x rollout status deployment/python-load-generator --timeout=90s
+Waiting for deployment "python-load-generator" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "python-load-generator" rollout to finish: 1 old replicas are pending termination...
+deployment "python-load-generator" successfully rolled out
+
+$ kubectl -n u3dk7x exec deployment/python-load-generator -- env | grep -E 'INTERVAL|DURATION|CONCURRENT'
+COMPUTE_DURATION=5
+CONCURRENT_REQUESTS=3
+REQUEST_INTERVAL=1
+
+idő      terhelés/cél  replikák
+23:37:28 3%/50% 2
+23:37:43 311%/50% 2
+23:37:58 261%/50% 5
+23:38:14 230%/50% 5
+23:38:29 208%/50% 5
+23:38:44 252%/50% 5
+23:38:59 145%/50% 5
+23:39:14 166%/50% 5
+
+$ kubectl top pods -n u3dk7x
+NAME                                     CPU(cores)   MEMORY(bytes)   
+nginx-frontend-99776647d-9j99j           1m           3Mi             
+python-backend-7c8999b46d-599d4          339m         21Mi            
+python-backend-7c8999b46d-lv5g8          215m         21Mi            
+python-backend-7c8999b46d-p96m7          425m         21Mi            
+python-backend-7c8999b46d-qp76q          144m         21Mi            
+python-backend-7c8999b46d-sv7bx          213m         21Mi            
+python-load-generator-7fb89bc579-nsl2z   1m           26Mi            

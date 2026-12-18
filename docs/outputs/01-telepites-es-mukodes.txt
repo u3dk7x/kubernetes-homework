@@ -1,0 +1,119 @@
+
+### Telepítés a manifestekből  (2026-12-17 23:22:33)
+
+$ kubectl apply -f k8s/
+configmap/load-generator-config configured
+deployment.apps/python-load-generator unchanged
+configmap/nginx-config unchanged
+deployment.apps/nginx-frontend unchanged
+service/nginx-frontend unchanged
+deployment.apps/python-backend unchanged
+horizontalpodautoscaler.autoscaling/python-hpa unchanged
+service/python-backend unchanged
+
+$ kubectl -n u3dk7x rollout status deployment/python-backend --timeout=180s
+deployment "python-backend" successfully rolled out
+
+$ kubectl -n u3dk7x rollout status deployment/nginx-frontend --timeout=180s
+deployment "nginx-frontend" successfully rolled out
+
+$ kubectl -n u3dk7x rollout status deployment/python-load-generator --timeout=180s
+deployment "python-load-generator" successfully rolled out
+
+$ kubectl -n u3dk7x patch configmap load-generator-config --type merge -p '{"data":{"REQUEST_INTERVAL":"10","COMPUTE_DURATION":"1","CONCURRENT_REQUESTS":"1"}}'
+configmap/load-generator-config patched
+
+$ kubectl -n u3dk7x rollout restart deployment/python-load-generator
+deployment.apps/python-load-generator restarted
+
+$ kubectl -n u3dk7x rollout status deployment/python-load-generator --timeout=90s
+Waiting for deployment "python-load-generator" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "python-load-generator" rollout to finish: 1 old replicas are pending termination...
+deployment "python-load-generator" successfully rolled out
+
+$ kubectl get all,configmap -n u3dk7x -o wide
+NAME                                         READY   STATUS    RESTARTS   AGE    IP            NODE          NOMINATED NODE   READINESS GATES
+pod/nginx-frontend-6c7b6d46b4-bxmbw          1/1     Running   0          3m1s   10.42.0.110   docker-test   <none>           <none>
+pod/python-backend-68674885d9-24rwr          1/1     Running   0          3m1s   10.42.0.112   docker-test   <none>           <none>
+pod/python-backend-68674885d9-n7m79          1/1     Running   0          3m1s   10.42.0.111   docker-test   <none>           <none>
+pod/python-load-generator-5698bd59bd-9nc8t   1/1     Running   0          21s    10.42.0.118   docker-test   <none>           <none>
+
+NAME                     TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE    SELECTOR
+service/nginx-frontend   NodePort    10.43.237.249   <none>        80:31417/TCP   3m1s   app=nginx-frontend
+service/python-backend   ClusterIP   10.43.6.214     <none>        8417/TCP       3m1s   app=python-backend
+
+NAME                                    READY   UP-TO-DATE   AVAILABLE   AGE    CONTAINERS        IMAGES                SELECTOR
+deployment.apps/nginx-frontend          1/1     1            1           3m1s   nginx             nginx:latest          app=nginx-frontend
+deployment.apps/python-backend          2/2     2            2           3m1s   python-homework   python-homework:1.0   app=python-backend
+deployment.apps/python-load-generator   1/1     1            1           3m1s   python-homework   python-homework:1.0   app=python-load-generator
+
+NAME                                               DESIRED   CURRENT   READY   AGE     CONTAINERS        IMAGES                SELECTOR
+replicaset.apps/nginx-frontend-6c7b6d46b4          1         1         1       3m1s    nginx             nginx:latest          app=nginx-frontend,pod-template-hash=6c7b6d46b4
+replicaset.apps/python-backend-68674885d9          2         2         2       3m1s    python-homework   python-homework:1.0   app=python-backend,pod-template-hash=68674885d9
+replicaset.apps/python-load-generator-5698bd59bd   1         1         1       21s     python-homework   python-homework:1.0   app=python-load-generator,pod-template-hash=5698bd59bd
+replicaset.apps/python-load-generator-56c7fbb959   0         0         0       2m49s   python-homework   python-homework:1.0   app=python-load-generator,pod-template-hash=56c7fbb959
+replicaset.apps/python-load-generator-86b6755d4b   0         0         0       109s    python-homework   python-homework:1.0   app=python-load-generator,pod-template-hash=86b6755d4b
+replicaset.apps/python-load-generator-997b5b96     0         0         0       3m1s    python-homework   python-homework:1.0   app=python-load-generator,pod-template-hash=997b5b96
+
+NAME                                             REFERENCE                   TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/python-hpa   Deployment/python-backend   cpu: 33%/50%   2         5         2          3m1s
+
+NAME                              DATA   AGE
+configmap/kube-root-ca.crt        1      4d
+configmap/load-generator-config   4      3m1s
+configmap/nginx-config            2      3m1s
+
+### Működési teszt  (2026-12-17 23:22:55)
+
+$ curl -s http://127.0.0.1:31417/
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <title>Kubernetes ajánlott</title>
+</head>
+<body>
+  <h1>Kubernetes ajánlott</h1>
+  <ul>
+    <li><a href="/api/message">Üzenet</a></li>
+    <li><a href="/api/info">Információ</a></li>
+    <li><a href="/api/compute?seconds=10">Számolás (10 s)</a></li>
+  </ul>
+</body>
+</html>
+
+$ curl -s -w 'HTTP %{http_code}, %{time_total} s\n' 'http://127.0.0.1:31417/api/message'
+{"application":"Kubernetes homework","message":"Itt vagyok!"}
+HTTP 200, 0.001554 s
+
+$ curl -s -w 'HTTP %{http_code}, %{time_total} s\n' 'http://127.0.0.1:31417/api/info'
+{"hostname":"python-backend-68674885d9-n7m79","version":"1.0.0"}
+HTTP 200, 0.001534 s
+
+$ curl -s -w 'HTTP %{http_code}, %{time_total} s\n' 'http://127.0.0.1:31417/api/info'
+{"hostname":"python-backend-68674885d9-24rwr","version":"1.0.0"}
+HTTP 200, 0.001464 s
+
+$ curl -s -w 'HTTP %{http_code}, %{time_total} s\n' 'http://127.0.0.1:31417/api/info'
+{"hostname":"python-backend-68674885d9-n7m79","version":"1.0.0"}
+HTTP 200, 0.001820 s
+
+$ curl -s -w 'HTTP %{http_code}, %{time_total} s\n' 'http://127.0.0.1:31417/api/info'
+{"hostname":"python-backend-68674885d9-24rwr","version":"1.0.0"}
+HTTP 200, 0.001426 s
+
+$ curl -s -w 'HTTP %{http_code}, %{time_total} s\n' 'http://127.0.0.1:31417/health'
+{"status":"healthy"}
+HTTP 200, 0.001366 s
+
+$ curl -s -w 'HTTP %{http_code}, %{time_total} s\n' 'http://127.0.0.1:31417/api/compute?seconds=3'
+{"calculation":"prime numbers","execution_time":3.0,"hostname":"python-backend-68674885d9-n7m79","result":39338}
+HTTP 200, 3.001520 s
+
+$ curl -s -w 'HTTP %{http_code}, %{time_total} s\n' 'http://127.0.0.1:31417/api/compute?seconds=99'
+{"calculation":"prime numbers","execution_time":15.0,"hostname":"python-backend-68674885d9-n7m79","result":113476}
+HTTP 200, 15.011736 s
+
+$ curl -s -w 'HTTP %{http_code}, %{time_total} s\n' 'http://127.0.0.1:31417/api/compute?seconds=abc'
+{"error":"Invalid seconds parameter"}
+HTTP 400, 0.001629 s

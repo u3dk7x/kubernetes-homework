@@ -1,0 +1,96 @@
+
+### 7.1 Python backend helyreállása  (2026-12-17 23:35:11)
+
+$ kubectl get pods -n u3dk7x -l app=python-backend -o wide
+NAME                              READY   STATUS    RESTARTS   AGE   IP            NODE          NOMINATED NODE   READINESS GATES
+python-backend-68674885d9-24rwr   1/1     Running   0          15m   10.42.0.112   docker-test   <none>           <none>
+python-backend-68674885d9-n7m79   1/1     Running   0          15m   10.42.0.111   docker-test   <none>           <none>
+
+$ kubectl -n u3dk7x delete pod python-backend-68674885d9-24rwr --wait=false
+pod "python-backend-68674885d9-24rwr" deleted from u3dk7x namespace
+
+$ kubectl get pods -n u3dk7x -l app=python-backend
+NAME                              READY   STATUS              RESTARTS   AGE
+python-backend-68674885d9-24rwr   1/1     Terminating         0          15m
+python-backend-68674885d9-n7m79   1/1     Running             0          15m
+python-backend-68674885d9-zd5hk   0/1     ContainerCreating   0          0s
+
+$ kubectl get pods -n u3dk7x -l app=python-backend
+NAME                              READY   STATUS        RESTARTS   AGE
+python-backend-68674885d9-24rwr   1/1     Terminating   0          15m
+python-backend-68674885d9-n7m79   1/1     Running       0          15m
+python-backend-68674885d9-zd5hk   0/1     Running       0          5s
+
+$ kubectl get pods -n u3dk7x -l app=python-backend
+NAME                              READY   STATUS        RESTARTS   AGE
+python-backend-68674885d9-24rwr   1/1     Terminating   0          15m
+python-backend-68674885d9-n7m79   1/1     Running       0          15m
+python-backend-68674885d9-zd5hk   0/1     Running       0          10s
+
+$ kubectl get pods -n u3dk7x -l app=python-backend
+NAME                              READY   STATUS        RESTARTS   AGE
+python-backend-68674885d9-24rwr   1/1     Terminating   0          15m
+python-backend-68674885d9-n7m79   1/1     Running       0          15m
+python-backend-68674885d9-zd5hk   1/1     Running       0          16s
+
+$ kubectl get pods -n u3dk7x -l app=python-backend
+NAME                              READY   STATUS        RESTARTS   AGE
+python-backend-68674885d9-24rwr   1/1     Terminating   0          15m
+python-backend-68674885d9-n7m79   1/1     Running       0          15m
+python-backend-68674885d9-zd5hk   1/1     Running       0          21s
+
+$ kubectl get pods -n u3dk7x -l app=python-backend
+NAME                              READY   STATUS    RESTARTS   AGE
+python-backend-68674885d9-n7m79   1/1     Running   0          15m
+python-backend-68674885d9-zd5hk   1/1     Running   0          26s
+
+$ kubectl -n u3dk7x rollout status deployment/python-backend --timeout=90s
+deployment "python-backend" successfully rolled out
+
+Kérések a művelet közben (darab, válasz):
+    126 {"application":"Kubernetes homework","message":"Itt vagyok!"} HTTP 200
+
+### 7.2 Nginx frontend helyreállása  (2026-12-17 23:35:44)
+
+$ kubectl get pods -n u3dk7x -l app=nginx-frontend
+NAME                              READY   STATUS    RESTARTS   AGE
+nginx-frontend-6c7b6d46b4-bxmbw   1/1     Running   0          15m
+
+$ kubectl -n u3dk7x delete pod nginx-frontend-6c7b6d46b4-bxmbw --wait=false
+pod "nginx-frontend-6c7b6d46b4-bxmbw" deleted from u3dk7x namespace
+
+$ kubectl get pods -n u3dk7x -l app=nginx-frontend
+NAME                              READY   STATUS              RESTARTS   AGE
+nginx-frontend-6c7b6d46b4-bxmbw   1/1     Terminating         0          15m
+nginx-frontend-6c7b6d46b4-pjcnl   0/1     ContainerCreating   0          0s
+
+$ kubectl get pods -n u3dk7x -l app=nginx-frontend
+NAME                              READY   STATUS        RESTARTS   AGE
+nginx-frontend-6c7b6d46b4-bxmbw   1/1     Terminating   0          15m
+nginx-frontend-6c7b6d46b4-pjcnl   0/1     Running       0          5s
+
+$ kubectl get pods -n u3dk7x -l app=nginx-frontend
+NAME                              READY   STATUS    RESTARTS   AGE
+nginx-frontend-6c7b6d46b4-pjcnl   0/1     Running   0          9s
+
+$ kubectl get pods -n u3dk7x -l app=nginx-frontend
+NAME                              READY   STATUS    RESTARTS   AGE
+nginx-frontend-6c7b6d46b4-pjcnl   1/1     Running   0          13s
+
+$ kubectl get pods -n u3dk7x -l app=nginx-frontend
+NAME                              READY   STATUS    RESTARTS   AGE
+nginx-frontend-6c7b6d46b4-pjcnl   1/1     Running   0          17s
+
+$ kubectl get pods -n u3dk7x -l app=nginx-frontend
+NAME                              READY   STATUS    RESTARTS   AGE
+nginx-frontend-6c7b6d46b4-pjcnl   1/1     Running   0          21s
+
+$ kubectl -n u3dk7x rollout status deployment/nginx-frontend --timeout=90s
+deployment "nginx-frontend" successfully rolled out
+
+Kérések a művelet közben (darab, válasz):
+     87 {"application":"Kubernetes homework","message":"Itt vagyok!"} HTTP 200
+     28  HTTP 000
+
+$ curl -s -o /dev/null -w 'HTTP %{http_code}\n' http://127.0.0.1:31417/
+HTTP 200

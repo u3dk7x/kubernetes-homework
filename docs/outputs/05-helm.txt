@@ -1,0 +1,209 @@
+
+### A. Ellenőrzés  (2026-12-17 23:39:56)
+
+$ helm lint ./helm/webapp
+==> Linting ./helm/webapp
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+
+### B. Renderelés (teljes kimenet: 06-helm-template.yaml)  (2026-12-17 23:39:56)
+
+$ helm template webapp ./helm/webapp --namespace u3dk7x | grep -A3 '^# Source'
+# Source: u3dk7xHW/templates/load-generator-configmap.yaml
+apiVersion: v1
+data:
+  BACKEND_URL: http://python-backend:8417
+--
+# Source: u3dk7xHW/templates/nginx-configmap.yaml
+apiVersion: v1
+data:
+  index.html: |
+--
+# Source: u3dk7xHW/templates/nginx-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+--
+# Source: u3dk7xHW/templates/python-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+--
+# Source: u3dk7xHW/templates/load-generator-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+--
+# Source: u3dk7xHW/templates/nginx-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+--
+# Source: u3dk7xHW/templates/python-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+--
+# Source: u3dk7xHW/templates/python-hpa.yaml
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+
+### C. Telepítés  (2026-12-17 23:39:56)
+
+$ ./deploy.sh
+NAME: webapp
+LAST DEPLOYED: Thu Dec 17 23:39:57 2026
+NAMESPACE: u3dk7x
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
+
+$ curl -s http://127.0.0.1:31417/api/message
+{"application":"Kubernetes homework","message":"Itt vagyok!"}
+
+### D. Lekérdezés  (2026-12-17 23:40:11)
+
+$ helm list -n u3dk7x
+NAME  	NAMESPACE	REVISION	UPDATED                                	STATUS  	CHART         	APP VERSION
+webapp	u3dk7x   	1       	2026-12-17 23:39:57.060872127 +0000 UTC	deployed	u3dk7xHW-1.0.0	1.0        
+
+$ helm status webapp -n u3dk7x
+NAME: webapp
+LAST DEPLOYED: Thu Dec 17 23:39:57 2026
+NAMESPACE: u3dk7x
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
+
+$ helm get values webapp -n u3dk7x
+USER-SUPPLIED VALUES:
+null
+
+$ helm get values webapp -n u3dk7x --all
+COMPUTED VALUES:
+hpa:
+  maxReplicas: 5
+  minReplicas: 2
+  targetCPUUtilizationPercentage: 50
+loadGenerator:
+  config:
+    computeDuration: 5
+    concurrentRequests: 3
+    requestInterval: 1
+  replicas: 1
+  resources:
+    limits:
+      cpu: 200m
+      memory: 128Mi
+    requests:
+      cpu: 50m
+      memory: 64Mi
+nginx:
+  image:
+    repository: nginx
+    tag: latest
+  replicas: 1
+  resources:
+    limits:
+      cpu: 250m
+      memory: 128Mi
+    requests:
+      cpu: 50m
+      memory: 64Mi
+  service:
+    nodePort: 31417
+python:
+  image:
+    repository: python-homework
+    tag: "1.0"
+  replicas: 2
+  resources:
+    limits:
+      cpu: 500m
+      memory: 256Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+### E. Módosítás és frissítés  (2026-12-17 23:40:11)
+
+$ kubectl -n u3dk7x logs deployment/python-load-generator | head -1
+load generator indul: url=http://python-backend:8417 interval=1.0s duration=5s concurrent=3
+
+$ sed -i 's/requestInterval: 1$/requestInterval: 5/' helm/webapp/values.yaml
+
+$ grep requestInterval helm/webapp/values.yaml
+    requestInterval: 5
+
+$ ./deploy.sh
+NAME: webapp
+LAST DEPLOYED: Thu Dec 17 23:40:11 2026
+NAMESPACE: u3dk7x
+STATUS: deployed
+REVISION: 2
+TEST SUITE: None
+
+$ helm history webapp -n u3dk7x
+REVISION	UPDATED                 	STATUS    	CHART         	APP VERSION	DESCRIPTION     
+1       	Thu Dec 17 23:39:57 2026	superseded	u3dk7xHW-1.0.0	1.0        	Install complete
+2       	Thu Dec 17 23:40:11 2026	deployed  	u3dk7xHW-1.0.0	1.0        	Upgrade complete
+
+$ kubectl -n u3dk7x get configmap load-generator-config -o jsonpath='{.data}'
+{"BACKEND_URL":"http://python-backend:8417","COMPUTE_DURATION":"5","CONCURRENT_REQUESTS":"3","REQUEST_INTERVAL":"5"}
+$ kubectl -n u3dk7x logs deployment/python-load-generator | head -1
+load generator indul: url=http://python-backend:8417 interval=5.0s duration=5s concurrent=3
+
+### F. Eltávolítás  (2026-12-17 23:40:26)
+
+$ helm uninstall webapp -n u3dk7x --wait
+release "webapp" uninstalled
+
+$ helm list -n u3dk7x
+NAME	NAMESPACE	REVISION	UPDATED	STATUS	CHART	APP VERSION
+
+$ kubectl get all,configmap,hpa -n u3dk7x
+NAME                         DATA   AGE
+configmap/kube-root-ca.crt   1      4d
+
+$ kubectl get namespace u3dk7x
+NAME     STATUS   AGE
+u3dk7x   Active   4d
+
+### Újratelepítés  (2026-12-17 23:40:53)
+
+$ ./deploy.sh
+NAME: webapp
+LAST DEPLOYED: Thu Dec 17 23:40:53 2026
+NAMESPACE: u3dk7x
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
+
+$ kubectl get all -n u3dk7x
+NAME                                         READY   STATUS    RESTARTS   AGE
+pod/nginx-frontend-c4cdbb464-jdv78           1/1     Running   0          14s
+pod/python-backend-68674885d9-5fjsn          1/1     Running   0          14s
+pod/python-backend-68674885d9-7scsx          1/1     Running   0          14s
+pod/python-load-generator-66d884ccb8-ngj6p   1/1     Running   0          14s
+
+NAME                     TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+service/nginx-frontend   NodePort    10.43.194.181   <none>        80:31417/TCP   14s
+service/python-backend   ClusterIP   10.43.45.175    <none>        8417/TCP       14s
+
+NAME                                    READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/nginx-frontend          1/1     1            1           14s
+deployment.apps/python-backend          2/2     2            2           14s
+deployment.apps/python-load-generator   1/1     1            1           14s
+
+NAME                                               DESIRED   CURRENT   READY   AGE
+replicaset.apps/nginx-frontend-c4cdbb464           1         1         1       14s
+replicaset.apps/python-backend-68674885d9          2         2         2       14s
+replicaset.apps/python-load-generator-66d884ccb8   1         1         1       14s
+
+NAME                                             REFERENCE                   TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/python-hpa   Deployment/python-backend   cpu: <unknown>/50%   2         5         2          14s
+
+$ curl -s http://127.0.0.1:31417/api/message
+{"application":"Kubernetes homework","message":"Itt vagyok!"}

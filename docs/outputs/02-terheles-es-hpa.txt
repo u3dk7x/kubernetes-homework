@@ -1,0 +1,228 @@
+
+### A kísérlet: alacsony terhelés (szünet 10 s, számolás 1 s, 1 kérés)  (2026-12-17 23:23:13)
+
+$ kubectl -n u3dk7x patch configmap load-generator-config --type merge -p '{"data":{"REQUEST_INTERVAL":"10","COMPUTE_DURATION":"1","CONCURRENT_REQUESTS":"1"}}'
+configmap/load-generator-config patched (no change)
+
+$ kubectl -n u3dk7x rollout restart deployment/python-load-generator
+deployment.apps/python-load-generator restarted
+
+$ kubectl -n u3dk7x rollout status deployment/python-load-generator --timeout=90s
+Waiting for deployment "python-load-generator" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "python-load-generator" rollout to finish: 1 old replicas are pending termination...
+deployment "python-load-generator" successfully rolled out
+
+idő      terhelés/cél  replikák
+23:23:59 23%/50% 5
+23:24:15 10%/50% 5
+23:24:30 11%/50% 5
+23:24:45 6%/50% 5
+23:25:00 25%/50% 2
+23:25:15 25%/50% 2
+
+$ kubectl top pods -n u3dk7x
+NAME                                     CPU(cores)   MEMORY(bytes)   
+nginx-frontend-6c7b6d46b4-bxmbw          1m           3Mi             
+python-backend-68674885d9-24rwr          39m          21Mi            
+python-backend-68674885d9-n7m79          24m          21Mi            
+python-load-generator-77d845d58c-9n8dr   1m           25Mi            
+
+$ kubectl get hpa -n u3dk7x
+NAME         REFERENCE                   TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+python-hpa   Deployment/python-backend   cpu: 31%/50%   2         5         2          5m36s
+
+### Közepes terhelés (szünet 5 s, számolás 2 s, 2 kérés)  (2026-12-17 23:25:30)
+
+$ kubectl -n u3dk7x patch configmap load-generator-config --type merge -p '{"data":{"REQUEST_INTERVAL":"5","COMPUTE_DURATION":"2","CONCURRENT_REQUESTS":"2"}}'
+configmap/load-generator-config patched
+
+$ kubectl -n u3dk7x rollout restart deployment/python-load-generator
+deployment.apps/python-load-generator restarted
+
+$ kubectl -n u3dk7x rollout status deployment/python-load-generator --timeout=90s
+Waiting for deployment "python-load-generator" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "python-load-generator" rollout to finish: 1 old replicas are pending termination...
+deployment "python-load-generator" successfully rolled out
+
+idő      terhelés/cél  replikák
+23:25:31 31%/50% 2
+23:25:46 58%/50% 2
+23:26:02 107%/50% 3
+23:26:17 113%/50% 5
+23:26:32 65%/50% 5
+23:26:47 52%/50% 5
+23:27:02 55%/50% 5
+23:27:17 39%/50% 5
+23:27:32 73%/50% 5
+23:27:47 60%/50% 5
+
+$ kubectl top pods -n u3dk7x
+NAME                                     CPU(cores)   MEMORY(bytes)   
+nginx-frontend-6c7b6d46b4-bxmbw          1m           3Mi             
+python-backend-68674885d9-24rwr          7m           21Mi            
+python-backend-68674885d9-b9s7d          17m          21Mi            
+python-backend-68674885d9-ccp25          51m          21Mi            
+python-backend-68674885d9-mtkhq          82m          21Mi            
+python-backend-68674885d9-n7m79          145m         21Mi            
+python-load-generator-5b45db4676-c2ngb   1m           26Mi            
+
+### B kísérlet: magas terhelés (szünet 1 s, számolás 10 s, 10 kérés)  (2026-12-17 23:28:03)
+
+$ kubectl -n u3dk7x patch configmap load-generator-config --type merge -p '{"data":{"REQUEST_INTERVAL":"1","COMPUTE_DURATION":"10","CONCURRENT_REQUESTS":"10"}}'
+configmap/load-generator-config patched
+
+$ kubectl -n u3dk7x rollout restart deployment/python-load-generator
+deployment.apps/python-load-generator restarted
+
+$ kubectl -n u3dk7x rollout status deployment/python-load-generator --timeout=90s
+Waiting for deployment "python-load-generator" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "python-load-generator" rollout to finish: 1 old replicas are pending termination...
+deployment "python-load-generator" successfully rolled out
+
+idő      terhelés/cél  replikák
+23:28:04 60%/50% 5
+23:28:19 62%/50% 5
+23:28:34 272%/50% 5
+23:28:49 339%/50% 5
+23:29:04 348%/50% 5
+23:29:20 359%/50% 5
+23:29:35 346%/50% 5
+23:29:50 356%/50% 5
+23:30:05 359%/50% 5
+23:30:20 353%/50% 5
+23:30:35 279%/50% 5
+23:30:51 365%/50% 5
+
+$ kubectl top pods -n u3dk7x
+NAME                                     CPU(cores)   MEMORY(bytes)   
+nginx-frontend-6c7b6d46b4-bxmbw          1m           3Mi             
+python-backend-68674885d9-24rwr          218m         21Mi            
+python-backend-68674885d9-b9s7d          399m         21Mi            
+python-backend-68674885d9-ccp25          445m         21Mi            
+python-backend-68674885d9-mtkhq          422m         21Mi            
+python-backend-68674885d9-n7m79          414m         21Mi            
+python-load-generator-747f5b9f76-7tkml   2m           27Mi            
+
+$ kubectl top nodes
+NAME          CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+docker-test   1808m        90%      1753Mi          44%         
+
+$ kubectl get pods -n u3dk7x
+NAME                                     READY   STATUS    RESTARTS   AGE
+nginx-frontend-6c7b6d46b4-bxmbw          1/1     Running   0          11m
+python-backend-68674885d9-24rwr          1/1     Running   0          11m
+python-backend-68674885d9-b9s7d          1/1     Running   0          5m12s
+python-backend-68674885d9-ccp25          1/1     Running   0          5m27s
+python-backend-68674885d9-mtkhq          1/1     Running   0          5m12s
+python-backend-68674885d9-n7m79          1/1     Running   0          11m
+python-load-generator-747f5b9f76-7tkml   1/1     Running   0          3m3s
+
+$ kubectl -n u3dk7x logs deployment/python-load-generator --tail=12
+[15. kör] kész: 10/10 sikeres
+[16. kör] python-backend-68674885d9-mtkhq számolt 10.0s-ig
+[16. kör] python-backend-68674885d9-24rwr számolt 10.01s-ig
+[16. kör] python-backend-68674885d9-ccp25 számolt 10.01s-ig
+[16. kör] python-backend-68674885d9-24rwr számolt 10.0s-ig
+[16. kör] python-backend-68674885d9-ccp25 számolt 10.01s-ig
+[16. kör] python-backend-68674885d9-n7m79 számolt 10.01s-ig
+[16. kör] python-backend-68674885d9-ccp25 számolt 10.0s-ig
+[16. kör] python-backend-68674885d9-n7m79 számolt 10.0s-ig
+[16. kör] python-backend-68674885d9-n7m79 számolt 10.0s-ig
+[16. kör] python-backend-68674885d9-n7m79 számolt 10.0s-ig
+[16. kör] kész: 10/10 sikeres
+
+$ kubectl describe hpa python-hpa -n u3dk7x
+Name:                                                  python-hpa
+Namespace:                                             u3dk7x
+Labels:                                                <none>
+Annotations:                                           <none>
+CreationTimestamp:                                     Thu, 17 Dec 2026 23:19:54 +0000
+Reference:                                             Deployment/python-backend
+Metrics:                                               ( current / target )
+  resource cpu on pods  (as a percentage of request):  379% (379m) / 50%
+Min replicas:                                          2
+Max replicas:                                          5
+Behavior:
+  Scale Up:
+    Stabilization Window: 0 seconds
+    Select Policy: Max
+    Policies:
+      - Type: Pods     Value: 4    Period: 15 seconds
+      - Type: Percent  Value: 100  Period: 15 seconds
+  Scale Down:
+    Stabilization Window: 60 seconds
+    Select Policy: Max
+    Policies:
+      - Type: Percent  Value: 100  Period: 15 seconds
+Deployment pods:       5 current / 5 desired
+Conditions:
+  Type            Status  Reason            Message
+  ----            ------  ------            -------
+  AbleToScale     True    ReadyForNewScale  recommended size matches current size
+  ScalingActive   True    ValidMetricFound  the HPA was able to successfully calculate a replica count from cpu resource utilization (percentage of request)
+  ScalingLimited  True    TooManyReplicas   the desired replica count is more than the maximum replica count
+  ScaledToZero    False   NotScaledToZero   the HPA controller did not scale the workload to zero
+Events:
+  Type     Reason                        Age                    From                       Message
+  ----     ------                        ----                   ----                       -------
+  Warning  FailedGetResourceMetric       11m                    horizontal-pod-autoscaler  failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+  Warning  FailedComputeMetricsReplicas  11m                    horizontal-pod-autoscaler  invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+  Warning  FailedGetResourceMetric       10m (x2 over 10m)      horizontal-pod-autoscaler  failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+  Warning  FailedComputeMetricsReplicas  10m (x2 over 10m)      horizontal-pod-autoscaler  invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+  Normal   SuccessfulRescale             6m28s (x2 over 8m43s)  horizontal-pod-autoscaler  New size: 2; reason: All metrics below target
+  Normal   SuccessfulRescale             5m28s (x2 over 7m58s)  horizontal-pod-autoscaler  New size: 3; reason: cpu resource utilization (percentage of request) above target
+  Normal   SuccessfulRescale             5m13s (x3 over 9m58s)  horizontal-pod-autoscaler  New size: 5; reason: cpu resource utilization (percentage of request) above target
+
+### C kísérlet: visszaskálázás (terhelés vissza alacsonyra)  (2026-12-17 23:31:07)
+
+$ kubectl -n u3dk7x patch configmap load-generator-config --type merge -p '{"data":{"REQUEST_INTERVAL":"10","COMPUTE_DURATION":"1","CONCURRENT_REQUESTS":"1"}}'
+configmap/load-generator-config patched
+
+$ kubectl -n u3dk7x rollout restart deployment/python-load-generator
+deployment.apps/python-load-generator restarted
+
+$ kubectl -n u3dk7x rollout status deployment/python-load-generator --timeout=90s
+Waiting for deployment "python-load-generator" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "python-load-generator" rollout to finish: 1 old replicas are pending termination...
+deployment "python-load-generator" successfully rolled out
+
+idő      terhelés/cél  replikák
+23:31:08 379%/50% 5
+23:31:23 309%/50% 5
+23:31:39 304%/50% 5
+23:31:54 8%/50% 5
+23:32:09 17%/50% 5
+23:32:24 9%/50% 5
+23:32:39 12%/50% 5
+23:32:54 19%/50% 2
+23:33:09 16%/50% 2
+23:33:24 22%/50% 2
+23:33:39 15%/50% 2
+23:33:55 31%/50% 2
+23:34:10 28%/50% 2
+23:34:25 15%/50% 2
+23:34:40 44%/50% 2
+23:34:55 17%/50% 2
+
+$ kubectl get hpa -n u3dk7x
+NAME         REFERENCE                   TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+python-hpa   Deployment/python-backend   cpu: 32%/50%   2         5         2          15m
+
+$ kubectl get pods -n u3dk7x
+NAME                                     READY   STATUS    RESTARTS   AGE
+nginx-frontend-6c7b6d46b4-bxmbw          1/1     Running   0          15m
+python-backend-68674885d9-24rwr          1/1     Running   0          15m
+python-backend-68674885d9-n7m79          1/1     Running   0          15m
+python-load-generator-59c54db6f4-86kjh   1/1     Running   0          4m4s
+
+$ kubectl describe hpa python-hpa -n u3dk7x | sed -n '/^Events/,$p'
+Events:
+  Type     Reason                        Age                  From                       Message
+  ----     ------                        ----                 ----                       -------
+  Warning  FailedGetResourceMetric       15m                  horizontal-pod-autoscaler  failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+  Warning  FailedComputeMetricsReplicas  15m                  horizontal-pod-autoscaler  invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+  Warning  FailedGetResourceMetric       14m (x2 over 15m)    horizontal-pod-autoscaler  failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+  Warning  FailedComputeMetricsReplicas  14m (x2 over 15m)    horizontal-pod-autoscaler  invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+  Normal   SuccessfulRescale             9m32s (x2 over 12m)  horizontal-pod-autoscaler  New size: 3; reason: cpu resource utilization (percentage of request) above target
+  Normal   SuccessfulRescale             9m17s (x3 over 14m)  horizontal-pod-autoscaler  New size: 5; reason: cpu resource utilization (percentage of request) above target
+  Normal   SuccessfulRescale             2m46s (x3 over 12m)  horizontal-pod-autoscaler  New size: 2; reason: All metrics below target
